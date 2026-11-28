@@ -29,6 +29,7 @@ The pre-review kernel passed after a cold microSD boot. The published driver at 
 
 Across three BSSIDs in one ESS, all nine client-requested moves reached the target with SAE, required PMF and the original DHCP address.
 An open SSH connection failed on one move. Direct SSH worked again after a return to the original BSSID. [Client-requested roaming and SSH continuity](evidence/radio-usb-wpa3-roam.json)
+Paired captures on one CPU showed a gap between host transmission and station reception after a move. The same test lost SSH without station probes. The connection survived the trial with an early gateway probe and the trial with a DHCP renewal request. [Station and host packet captures](evidence/radio-usb-wpa3-roam-path.json)
 
 With one CPU online, the supplicant selected another BSSID during a background scan. The existing SSH session returned echoes at both BSSIDs.
 With three CPUs, the original kernel reported a heartbeat panic. After a Cortex-A7 cache change, the controller logged two moves and SSH later timed out. [Automatic WPA3 roaming and CPU heartbeat checks](evidence/radio-usb-wpa3-auto-roam.json)

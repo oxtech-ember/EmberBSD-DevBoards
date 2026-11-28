@@ -1,0 +1,54 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-roam-path",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-28",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage with the Cortex-A7 secondary CPU cache change",
+      "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
+      "sha256": "0faf89bfc6faf0752946ff3d31ae42676eaede14602cbdb346284a502bec8330",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-auto-roam.json"
+    }
+  ],
+  "scenario": "Boot the GENERIC image with one CPU for fault isolation. Require SAE and PMF. Keep one SSH connection open from the host. Request moves from A to B, B to C, then C to A. Capture packet headers on the host and on aicwf0. Run four trials. In the first, start gateway echo requests from the station 12 seconds after the request to join C. In the second, omit the station probes. In the third, start the gateway probes after 2 seconds. In both ICMP trials, start station-to-host probes 12 seconds after the first gateway probe. In the fourth, ask the running DHCP client to renew the IPv4 lease after 2 seconds. Send no diagnostic ICMP probes in the fourth trial.",
+  "expected": "The existing SSH connection continues to return echoes after each move without additional station traffic.",
+  "observed": "Each trial reached C with SAE, PMF and the same IPv4 address. With the 12-second delay, the host sent TCP data during the gap. The station capture contained no data from that SSH flow during the gap. It did record an ARP request and the station reply. The first gateway echo reply preceded renewed delivery of TCP data to the station by about 0.08 seconds. Without station probes, SSH returned 57 echoes and exited with status 255. The host could open new connections by name and IPv4 at the 67-second checkpoint while the station was still at C. With the early gateway probe and with the DHCP request, the existing SSH connection survived and both new connections succeeded at all ten checkpoints in each trial. Both capture endpoints reported zero kernel capture drops in all four trials.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "late-gateway-probe-maximum-gap",
+      "value": 12.34,
+      "unit": "s between consecutive SSH replies"
+    },
+    {
+      "name": "early-gateway-probe-maximum-gap",
+      "value": 2.33,
+      "unit": "s between consecutive SSH replies"
+    },
+    {
+      "name": "early-dhcp-renewal-maximum-gap",
+      "value": 2.23,
+      "unit": "s between consecutive SSH replies"
+    }
+  ],
+  "limits": [
+    "The captures observe the two endpoints. They do not identify which radio or bridge stopped forwarding the unicast frames.",
+    "The controller and station confirmed ordinary SAE. The active ESS did not advertise FT-SAE. The test used client-requested moves and a temporary one-CPU boot. Full three-CPU operation and automatic FT-SAE roaming require separate tests.",
+    "The probe and renewal times are relative to the client request to join C. Each traffic condition was tested once. The DHCP client accepted the renewal command. The packet filters did not capture DHCP messages."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800dc-u02-station",
+    "emberbsd-cortex-a7-secondary-cache",
+    "lyra-zero-w-radio"
+  ]
+}
