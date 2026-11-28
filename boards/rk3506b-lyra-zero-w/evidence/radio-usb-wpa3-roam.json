@@ -22,7 +22,7 @@
   ],
   "scenario": "Associate aicwf0 to an ESS with three SAE BSSIDs. Request two round trips from the original BSSID to an alternate and back. Select the strongest alternate on the first and the weakest on the second. Then follow a three-point circuit (A to B to C to A). Repeat the circuit with a longer observation window for an open SSH connection. From the serial console, check the selected BSSID, security and IPv4 address. From another host, test SSH with the pinned host key. Compare the client reports with the access point controller.",
   "expected": "The station completes SAE with required PMF on each requested BSSID and retains its DHCP address. An open SSH connection continues to return echoes, and the host can open a new connection after each move.",
-  "observed": "All nine measured requests reached the selected BSSID. Each serial sample showed COMPLETED, SAE, CCMP, pmf=1, BIP and the same DHCP IPv4 address. The profile required PMF (ieee80211w=2). After the first round trip, two SSH probes failed before a later login succeeded. On the second round trip, SSH by mDNS name succeeded within 5.58 seconds outbound and 1.82 seconds on return. SSH by IPv4 succeeded within 6.06 and 2.22 seconds respectively. On the full A–B–C–A circuit, fresh logins succeeded at all three stops. The controller showed an active authenticated WPA3 station at each stop and explicitly reported PMF at A. During the extended check, the open SSH session returned echoes after A to B. After B to C, it returned no echo and exited with status 255. Fresh SSH connections by name also failed during that observation. The test stopped before the third measured move. A separate return to A restored direct SSH. A separate check sent ICMP probes from board to gateway, board to host and host to board. All three paths returned two replies from two probes. New SSH logins by name and IPv4 succeeded at A, B, later at C and after return to A. The DHCP address stayed the same on return.",
+  "observed": "All nine measured requests reached the selected BSSID. Each serial sample showed COMPLETED, SAE, CCMP, pmf=1, BIP and the same DHCP IPv4 address. The profile required PMF (ieee80211w=2). After the first round trip, two SSH probes failed before a later login succeeded. On the second round trip, SSH by mDNS name succeeded within 5.58 seconds outbound and 1.82 seconds on return. SSH by IPv4 succeeded within 6.06 and 2.22 seconds respectively. On the full A–B–C–A circuit, fresh logins succeeded at all three stops. The controller showed an active authenticated WPA3 station at each stop and explicitly reported PMF at A. During the extended check, the open SSH session returned echoes after A to B. After B to C, it returned no echo and exited with status 255. Fresh SSH connections by name also failed during that observation. The test stopped before the third measured move. A separate return to A restored direct SSH. A separate check sent ICMP probes from board to gateway, board to host and host to board. All three paths returned two replies from two probes. New SSH logins by name and IPv4 succeeded at A, B, later at C and after return to A. The DHCP address stayed the same on return. A separate repeat used an SSH session open since A and concurrent ICMP probes during the move from B to C. The board sampled B before the move, C three times and A after return. Each sample showed COMPLETED, SAE, PMF and the same IPv4 address. The existing SSH session returned 92 echoes after the move and before the return. At C, all three probes opened new SSH connections by mDNS name and IPv4. The controller reported an authenticated WPA3 station. Direct SSH also succeeded after return to A.",
   "duration_seconds": null,
   "measurements": [
     {
@@ -59,12 +59,27 @@
       "name": "extended-b-to-c-observation-without-ssh-echo",
       "value": 24.78,
       "unit": "s"
+    },
+    {
+      "name": "successful-repeat-board-to-gateway-icmp-replies",
+      "value": 34,
+      "unit": "replies out of 34 probes"
+    },
+    {
+      "name": "successful-repeat-host-to-board-icmp-replies",
+      "value": 33,
+      "unit": "replies out of 34 probes"
+    },
+    {
+      "name": "successful-repeat-board-to-host-icmp-replies",
+      "value": 33,
+      "unit": "replies out of 34 probes"
     }
   ],
   "limits": [
     "The client requested each move. The nine transitions exclude the separate recovery. Automatic roaming, AP steering and 802.11r fast transition require separate tests.",
     "The status samples include a fixed delay. Each successful SSH probe gives an upper bound on the time until access returned. Wireless outage duration and the cause of the SSH failure remain unknown.",
-    "The separate path check lost serial synchronization during B to C. It recorded reachability after that move. Connectivity at the instant of failure remains unknown. The nine measured requests exclude this check."
+    "The separate path check lost serial synchronization during B to C. It recorded reachability after that move. Connectivity at the instant of failure remains unknown. The nine measured requests exclude both separate path checks."
   ],
   "source_refs": [
     "emberbsd-aic8800dc-u02-station",
