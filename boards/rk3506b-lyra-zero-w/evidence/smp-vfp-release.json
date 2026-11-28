@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-smp-vfp-release",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-28",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B"
+  },
+  "inputs": [
+    {
+      "name": "Standard three-CPU GENERIC uImage",
+      "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "sha256": "7632d6ad65e704e1b5997f0cb993100ff878626022fbffb0eeb0f6eac9b8b419",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-smp-roam.json"
+    },
+    {
+      "name": "Matching GENERIC kernel ELF for symbol identification",
+      "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "sha256": "ee2fffe0b6c1654518e6e7441a2ad2041dbf5a2248ee6c1ccc66a50c815e8bc3",
+      "reference": null
+    }
+  ],
+  "scenario": "Start a separate station traffic trial on the same standard kernel with all three CPUs online. Add no diagnostic station probes. At the heartbeat panic, use the serial kernel debugger to inspect per-CPU interrupt counts, thread ownership and pending interprocessor messages. Identify the callbacks and return addresses with the matching ELF.",
+  "expected": "All three CPUs continue processing timer interrupts. A thread that releases floating-point state held on another CPU receives the completion.",
+  "observed": "CPU0 reported a heartbeat panic at kernel uptime 355 seconds. CPU1 did not acknowledge the heartbeat IPI. CPU1 and CPU2 both last updated their heartbeat uptime at 339 seconds. The two last virtual timer counter samples differed by 101,766 ticks, or 4.24 ms at 24 MHz. The debugger showed two threads in exec register setup. The thread running on CPU1 had vector floating-point (VFP) state owned by CPU2. The thread running on CPU2 had VFP state owned by CPU1. Each target CPU's message queue held the other thread's pcu_cpu_ipi callback for arm_vfp_ops with PCU_CMD_RELEASE. Each message still had one pending completion. Both kernel stacks contained the return site immediately after ipi_wait in pcu_lwp_op.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "cpu0-virtual-timer-interrupts",
+      "value": 35377,
+      "unit": "interrupts on GIC INTID 27"
+    },
+    {
+      "name": "cpu1-virtual-timer-interrupts",
+      "value": 33821,
+      "unit": "interrupts on GIC INTID 27"
+    },
+    {
+      "name": "cpu2-virtual-timer-interrupts",
+      "value": 33822,
+      "unit": "interrupts on GIC INTID 27"
+    }
+  ],
+  "limits": [
+    "The software priority level and interrupt nesting depth were zero on CPU1 and CPU2. The debugger on CPU0 did not capture their live instruction pointers, IRQ mask bits or GIC priority registers. This debugger snapshot alone does not identify why the callbacks remained pending.",
+    "The heartbeat check sent its diagnostic IPI to CPU1. CPU2's timer and callback evidence comes from the debugger snapshot.",
+    "The earlier three-CPU SSH measurements cover a separate observation window. This snapshot does not establish the cause of an earlier SSH timeout."
+  ],
+  "source_refs": [
+    "emberbsd-arm-pcu-release",
+    "emberbsd-arm-gic-sgi-ordering"
+  ]
+}

@@ -2504,6 +2504,14 @@
       "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
       "reviewed_at": "2026-11-28",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-arm-pcu-release",
+      "title": "EmberBSD processor-context release and cross-CPU completion",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/8787ebb7d4ba438fe84f7fdfba5264a6e5c31670/sys/kern/subr_pcu.c#L230-L303",
+      "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "reviewed_at": "2026-11-28",
+      "sha256": null
     }
   ]
 }
