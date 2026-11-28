@@ -2488,6 +2488,22 @@
       "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
       "reviewed_at": "2026-11-28",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-arm-gic-sgi-ordering",
+      "title": "EmberBSD ARM GIC ordering for interprocessor interrupts",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/7ada1d23a5e5342e5743889e4c989e87ece1a5b8",
+      "revision": "7ada1d23a5e5342e5743889e4c989e87ece1a5b8",
+      "reviewed_at": "2026-11-28",
+      "sha256": null
+    },
+    {
+      "id": "emberbsd-aic-station-reassociation",
+      "title": "EmberBSD AIC station association and reassociation events",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "reviewed_at": "2026-11-28",
+      "sha256": null
     }
   ]
 }

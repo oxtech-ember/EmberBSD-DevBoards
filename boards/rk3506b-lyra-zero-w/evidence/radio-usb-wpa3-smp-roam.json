@@ -1,0 +1,93 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-smp-roam",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-28",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "SMP_LOCKS diagnostic uImage with DIAGNOSTIC, LOCKDEBUG and DDB",
+      "revision": "7ada1d23a5e5342e5743889e4c989e87ece1a5b8",
+      "sha256": "8807904cc1d30aef25b749f683555c7f9a0d190d4a343a9d86ccc93526477c5f",
+      "reference": null
+    },
+    {
+      "name": "Standard GENERIC uImage",
+      "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
+      "sha256": "7632d6ad65e704e1b5997f0cb993100ff878626022fbffb0eeb0f6eac9b8b419",
+      "reference": null
+    },
+    {
+      "name": "Luckfox Lyra Zero W station DTB",
+      "revision": null,
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    }
+  ],
+  "scenario": "Boot each image from RAM with three CPUs online. Use a WPA3-SAE profile with required PMF and both background scan intervals set to 30 seconds. Open SSH by mDNS name with a pinned host key and default address selection. Send numbered echo requests. Request a move to the weaker BSSID C and let the supplicant choose the next BSSID. On the standard kernel, repeat the request to C after 90 seconds of station sampling. Check station status every five seconds. Open a fresh session by name to check the online CPU count.",
+  "expected": "The station selects another BSSID and the original SSH connection keeps returning echoes through each move. A fresh login confirms that three CPUs remain online.",
+  "observed": "The diagnostic kernel completed one automatic move after the requested move to C. All 21 station samples reported COMPLETED, SAE, active PMF and the original IPv4 address. SSH by name used IPv4 and returned 217 echoes. The last arrived at 115.67 seconds. The largest gap was 1.562 seconds. A fresh login confirmed three CPUs online. With standard GENERIC, the station reached C twice and moved to B automatically both times. The station routing monitor reported four `what: re-associate` events during these two requested and two automatic moves. All 30 samples reported COMPLETED, SAE, active PMF and the same IPv4 address. The original SSH connection also used IPv4. It returned 171 echoes. The last arrived at 92.589 seconds. At 117.6 seconds the count was still 171. By 152.6 seconds the client had exited with status 255 and a timeout. The serial log continued to record scans and associations. A fresh login by name after the second automatic move confirmed three CPUs online without a reset.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "diagnostic-automatic-moves",
+      "value": 1,
+      "unit": "transitions"
+    },
+    {
+      "name": "diagnostic-existing-ssh-echoes",
+      "value": 217,
+      "unit": "replies"
+    },
+    {
+      "name": "diagnostic-last-ssh-echo",
+      "value": 115.67,
+      "unit": "s from start of SSH test"
+    },
+    {
+      "name": "diagnostic-longest-ssh-echo-gap",
+      "value": 1.562,
+      "unit": "s between consecutive replies"
+    },
+    {
+      "name": "standard-automatic-moves",
+      "value": 2,
+      "unit": "transitions"
+    },
+    {
+      "name": "standard-existing-ssh-echoes",
+      "value": 171,
+      "unit": "replies"
+    },
+    {
+      "name": "standard-last-ssh-echo",
+      "value": 92.589,
+      "unit": "s from start of SSH test"
+    },
+    {
+      "name": "standard-reassociation-routing-events",
+      "value": 4,
+      "unit": "events during four BSSID changes"
+    }
+  ],
+  "limits": [
+    "These tests used ordinary SAE. The ESS advertised no FT-SAE or Mobility Domain information element. The routing events report completed reassociations.",
+    "SSH times use the host clock. In the standard trial, relative to the first station sample, the second request to C followed the sample at 90.39 seconds. The station first reported C at 95.43 seconds in this cycle, then B at 125.55 seconds. The logs do not identify which transition interrupted the original stream. Only two cycles fell inside the observation window.",
+    "Echo gaps include host sampling and transport delays. The tests did not measure the duration of a radio outage.",
+    "The earlier heartbeat panic and loss of SSH on other kernel builds have separate records. The standard trial ended with a working new SSH session."
+  ],
+  "source_refs": [
+    "emberbsd-arm-gic-sgi-ordering",
+    "emberbsd-aic-station-reassociation",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio"
+  ]
+}

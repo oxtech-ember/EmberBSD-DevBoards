@@ -33,6 +33,7 @@ Paired captures on one CPU showed a gap between host transmission and station re
 
 With one CPU online, the supplicant selected another BSSID during a background scan. The existing SSH session returned echoes at both BSSIDs.
 With three CPUs, the original kernel reported a heartbeat panic. After a Cortex-A7 cache change, the controller logged two moves and SSH later timed out. [Automatic WPA3 roaming and CPU heartbeat checks](evidence/radio-usb-wpa3-auto-roam.json)
+In separate three-CPU trials, a diagnostic kernel kept SSH through one automatic WPA3-SAE move. Standard GENERIC at `8787ebb7` completed two automatic moves. The original SSH session timed out. A fresh login by name confirmed all three CPUs online. [Three-CPU roaming and SSH results](evidence/radio-usb-wpa3-smp-roam.json)
 
 The vendor DTS sets OTG0 to peripheral mode on H3 and OTG1 to host mode.
 OTG1 feeds the CH334F hub (U4). Hub port 1 connects to the radio (U10), port 2 to the USB-C host connector (H1),
