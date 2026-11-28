@@ -30,6 +30,9 @@ The pre-review kernel passed after a cold microSD boot. The published driver at 
 Across three BSSIDs in one ESS, all nine client-requested moves reached the target with SAE, required PMF and the original DHCP address.
 An open SSH connection failed on one move. Direct SSH worked again after a return to the original BSSID. [Client-requested roaming and SSH continuity](evidence/radio-usb-wpa3-roam.json)
 
+With one CPU online, the supplicant selected another BSSID during a background scan. The existing SSH session returned echoes at both BSSIDs.
+With three CPUs, the original kernel reported a heartbeat panic. After a Cortex-A7 cache change, the controller logged two moves and SSH later timed out. [Automatic WPA3 roaming and CPU heartbeat checks](evidence/radio-usb-wpa3-auto-roam.json)
+
 The vendor DTS sets OTG0 to peripheral mode on H3 and OTG1 to host mode.
 OTG1 feeds the CH334F hub (U4). Hub port 1 connects to the radio (U10), port 2 to the USB-C host connector (H1),
 and port 3 to the four-contact USB header (H5). The schematic identifies U10 as `SKI.WB800DCS.2`.

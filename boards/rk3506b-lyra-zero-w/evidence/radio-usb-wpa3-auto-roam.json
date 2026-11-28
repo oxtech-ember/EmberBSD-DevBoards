@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-auto-roam",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-28",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage with the factory NAND station files",
+      "revision": "0dbc5acf22f8e2c136f49b0a32ad11b6a812df17",
+      "sha256": "2f8f559f91bd3d895e1037760402aa1715101f6c67d9abec8950189a10030702",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    },
+    {
+      "name": "Three-CPU GENERIC uImage with the Cortex-A7 secondary CPU cache change",
+      "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
+      "sha256": "0faf89bfc6faf0752946ff3d31ae42676eaede14602cbdb346284a502bec8330",
+      "reference": null
+    }
+  ],
+  "scenario": "Use three BSSIDs in one ESS. Require SAE and PMF. Open SSH over aicwf0 and send repeated echoes. First request a scan with all three CPUs online. Repeat with the same kernel and the one-boot -1 option. For the automatic roaming check, select the weaker BSSID C and temporarily set the supplicant background scan intervals to 5 and 8 seconds. Leave the choice of the next BSSID to the supplicant. Compare the station samples and controller events. Run a separate sequence of client-requested moves. Repeat with the Cortex-A7 cache change, three CPUs online and both background scan intervals set to 30 seconds. Select C once. Let the supplicant choose the next BSSID. Check the open SSH session and try new logins by IPv4 and mDNS name.",
+  "expected": "The kernel continues to service all online CPUs. The station can select another BSSID in the ESS and carry traffic over the existing SSH connection.",
+  "observed": "With three CPUs, the station established SSH. At kernel uptime 4001 seconds, CPU0 reported a heartbeat panic. CPU1 and CPU2 had last advanced their hardclock counters at uptime 3985 seconds. CPU1 did not acknowledge the diagnostic IPI. The controller still listed the station as authenticated with WPA3. With one CPU, the ordinary scan kept the existing SSH session and the same BSSID. In the temporary background scan test, the station moved from C to B about 14 seconds after the first sample at C. No command specified B as the destination. SSH returned echoes before and after the move. The station reported SAE, PMF and the same DHCP IPv4 address at both BSSIDs. The controller logged the move. During the separate client-requested sequence, a fresh SSH connection timed out. The original session recovered after a 12.20-second gap between replies. With the cache change and three CPUs online, a station status check reported SAE at 2432 MHz. The controller logged two transitions between nodes. New SSH logins by both IPv4 and mDNS name still succeeded at 48 seconds. Both timed out at 62 and 77 seconds. The open SSH session returned 151 echoes. The last arrived at 49.4 seconds. The client then exited with status 255 and reported a connection timeout. The controller continued to list the station as authenticated with WPA3. After a reset, the saved kernel log showed association generations 8, 11 and 14. The last entry contained association information elements for generation 14 at uptime 75.074 seconds. The next entry was the new kernel boot. A RAM boot of the same image with -1 restored SSH by name with SAE and PMF.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "one-cpu-directed-run-longest-ssh-echo-gap",
+      "value": 12.2,
+      "unit": "s"
+    },
+    {
+      "name": "three-cpu-cache-change-ssh-echoes",
+      "value": 151,
+      "unit": "replies"
+    },
+    {
+      "name": "three-cpu-cache-change-last-ssh-echo",
+      "value": 49.4,
+      "unit": "s from start of SSH test"
+    }
+  ],
+  "limits": [
+    "All three BSSIDs advertised the PSK and SAE AKM suites (2 and 8). The scan records contained no Mobility Domain information element. The controller had fast transition disabled for this ESS. The client selected SAE and the controller recorded no fast transition.",
+    "The test recorded no BSSID change before the three-CPU panic. The controller association alone does not establish an IP path.",
+    "The echo gap measures the time between replies. Its cause and the duration of any wireless outage remain unknown. The separate 24.78-second observation in the client-requested roaming record has no established causal link to the heartbeat panic.",
+    "The saved three-CPU log for the cache change contained no panic or heartbeat report before the next boot. Its timestamps use kernel uptime. The SSH probe used elapsed time from the start of the test. The cause of the loss of service remains unknown."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800dc-u02-station",
+    "emberbsd-cortex-a7-secondary-cache",
+    "lyra-zero-w-radio"
+  ]
+}

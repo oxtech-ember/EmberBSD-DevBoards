@@ -2480,6 +2480,14 @@
       "revision": "0dbc5acf22f8e2c136f49b0a32ad11b6a812df17",
       "reviewed_at": "2026-11-28",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-cortex-a7-secondary-cache",
+      "title": "EmberBSD Cortex-A7 secondary CPU L1 cache initialization",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
+      "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
+      "reviewed_at": "2026-11-28",
+      "sha256": null
     }
   ]
 }
