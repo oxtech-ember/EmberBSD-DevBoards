@@ -27,6 +27,9 @@ The clock uses GPIO3_A0, command uses GPIO3_A1 and DAT0–DAT3 use GPIO3_A2–A5
 With the factory NAND station files, `aicwf0` completed WPA3-SAE with required PMF, obtained a DHCP lease and carried SSH by mDNS name.
 The pre-review kernel passed after a cold microSD boot. The published driver at `0dbc5acf` passed after an orderly reboot. [Native WPA3 station and SSH checks](evidence/radio-usb-wpa3-station.json)
 
+Across three BSSIDs in one ESS, all nine client-requested moves reached the target with SAE, required PMF and the original DHCP address.
+An open SSH connection failed on one move. Direct SSH worked again after a return to the original BSSID. [Client-requested roaming and SSH continuity](evidence/radio-usb-wpa3-roam.json)
+
 The vendor DTS sets OTG0 to peripheral mode on H3 and OTG1 to host mode.
 OTG1 feeds the CH334F hub (U4). Hub port 1 connects to the radio (U10), port 2 to the USB-C host connector (H1),
 and port 3 to the four-contact USB header (H5). The schematic identifies U10 as `SKI.WB800DCS.2`.
