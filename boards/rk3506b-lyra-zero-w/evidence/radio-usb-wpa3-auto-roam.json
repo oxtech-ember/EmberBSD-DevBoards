@@ -20,15 +20,21 @@
       "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
     },
     {
-      "name": "Three-CPU GENERIC uImage with the Cortex-A7 secondary CPU cache change",
+      "name": "GENERIC uImage with the Cortex-A7 secondary CPU cache change",
       "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022",
       "sha256": "0faf89bfc6faf0752946ff3d31ae42676eaede14602cbdb346284a502bec8330",
       "reference": null
+    },
+    {
+      "name": "RAM diagnostic GENERIC uImage with read-only ACTLR.SMP sampling",
+      "revision": "2aa0f49cf018a5cb64408b9288d3e050f2a5a022 with diagnostic patch SHA-256 1b38dd31d75aa28a33686d5b783c92415fc98370ab45d984ab6b221a5089c715",
+      "sha256": "63c02d591e1e5ab8e7899d1ed0e597c4f4419609c2e533e7c62398028b36cc9b",
+      "reference": null
     }
   ],
-  "scenario": "Use three BSSIDs in one ESS. Require SAE and PMF. Open SSH over aicwf0 and send repeated echoes. First request a scan with all three CPUs online. Repeat with the same kernel and the one-boot -1 option. For the automatic roaming check, select the weaker BSSID C and temporarily set the supplicant background scan intervals to 5 and 8 seconds. Leave the choice of the next BSSID to the supplicant. Compare the station samples and controller events. Run a separate sequence of client-requested moves. Repeat with the Cortex-A7 cache change, three CPUs online and both background scan intervals set to 30 seconds. Select C once. Let the supplicant choose the next BSSID. Check the open SSH session and try new logins by IPv4 and mDNS name.",
+  "scenario": "Use three BSSIDs in one ESS. Require SAE and PMF. Open SSH over aicwf0 and send repeated echoes. First request a scan with all three CPUs online. Repeat with the same kernel and the one-boot -1 option. For the automatic roaming check, select the weaker BSSID C and temporarily set the supplicant background scan intervals to 5 and 8 seconds. Leave the choice of the next BSSID to the supplicant. Compare the station samples and controller events. Run a separate sequence of client-requested moves. Repeat with the Cortex-A7 cache change, three CPUs online and both background scan intervals set to 30 seconds. Select C once. Let the supplicant choose the next BSSID. Check the open SSH session and try new logins by IPv4 and mDNS name. With the same image and one CPU online, keep the saved 30-second scan profile and request C three times. Monitor one SSH session across all three cycles and test new connections at 25 checkpoints. On a separate three-CPU RAM boot, sample ACTLR.SMP at kernel entry and after CPU setup. Temporarily set machdep.powersave from 1 to 0 for a planned 180-second test.",
   "expected": "The kernel continues to service all online CPUs. The station can select another BSSID in the ESS and carry traffic over the existing SSH connection.",
-  "observed": "With three CPUs, the station established SSH. At kernel uptime 4001 seconds, CPU0 reported a heartbeat panic. CPU1 and CPU2 had last advanced their hardclock counters at uptime 3985 seconds. CPU1 did not acknowledge the diagnostic IPI. The controller still listed the station as authenticated with WPA3. With one CPU, the ordinary scan kept the existing SSH session and the same BSSID. In the temporary background scan test, the station moved from C to B about 14 seconds after the first sample at C. No command specified B as the destination. SSH returned echoes before and after the move. The station reported SAE, PMF and the same DHCP IPv4 address at both BSSIDs. The controller logged the move. During the separate client-requested sequence, a fresh SSH connection timed out. The original session recovered after a 12.20-second gap between replies. With the cache change and three CPUs online, a station status check reported SAE at 2432 MHz. The controller logged two transitions between nodes. New SSH logins by both IPv4 and mDNS name still succeeded at 48 seconds. Both timed out at 62 and 77 seconds. The open SSH session returned 151 echoes. The last arrived at 49.4 seconds. The client then exited with status 255 and reported a connection timeout. The controller continued to list the station as authenticated with WPA3. After a reset, the saved kernel log showed association generations 8, 11 and 14. The last entry contained association information elements for generation 14 at uptime 75.074 seconds. The next entry was the new kernel boot. A RAM boot of the same image with -1 restored SSH by name with SAE and PMF.",
+  "observed": "With three CPUs, the station established SSH. At kernel uptime 4001 seconds, CPU0 reported a heartbeat panic. CPU1 and CPU2 had last advanced their hardclock counters at uptime 3985 seconds. CPU1 did not acknowledge the diagnostic IPI. The controller still listed the station as authenticated with WPA3. With one CPU, the ordinary scan kept the existing SSH session and the same BSSID. In the temporary background scan test, the station moved from C to B about 14 seconds after the first sample at C. No command specified B as the destination. SSH returned echoes before and after the move. The station reported SAE, PMF and the same DHCP IPv4 address at both BSSIDs. The controller logged the move. During the separate client-requested sequence, a fresh SSH connection timed out. The original session recovered after a 12.20-second gap between replies. With the cache change and three CPUs online, a station status check reported SAE at 2432 MHz. The controller logged two transitions between nodes. New SSH logins by both IPv4 and mDNS name still succeeded at 48 seconds. Both timed out at 62 and 77 seconds. The open SSH session returned 151 echoes. The last arrived at 49.4 seconds. The client then exited with status 255 and reported a connection timeout. The controller continued to list the station as authenticated with WPA3. After a reset, the saved kernel log showed association generations 8, 11 and 14. The last entry contained association information elements for generation 14 at uptime 75.074 seconds. The next entry was the new kernel boot. A RAM boot of the same image with -1 restored SSH by name with SAE and PMF. With one CPU and the saved scan profile, the station completed two automatic moves from C to B. On the third attempt, it did not complete association with C and later associated with A. Every completed sample reported SAE, PMF and the same IPv4 address. One SSH session returned 807 echoes, the last at 265.84 seconds. The longest gap between replies was 28.34 seconds during the third attempt. Fresh SSH logins by name and IPv4 both succeeded at 22 of 25 checkpoints. Both timed out at 95, 175 and 185 seconds. A final login by name succeeded. On the diagnostic boot, CPU0, CPU1 and CPU2 each reported ACTLR.SMP set at entry and after setup. SSH confirmed three CPUs online. The change to machdep.powersave returned success. A new SSH connection timed out before the roaming measurements started. After reset, the saved diagnostic log ended after association generation 8 at uptime 11.922 seconds. The next line began the subsequent boot.",
   "duration_seconds": null,
   "measurements": [
     {
@@ -45,13 +51,24 @@
       "name": "three-cpu-cache-change-last-ssh-echo",
       "value": 49.4,
       "unit": "s from start of SSH test"
+    },
+    {
+      "name": "one-cpu-saved-profile-automatic-c-to-b-moves",
+      "value": 2,
+      "unit": "transitions"
+    },
+    {
+      "name": "one-cpu-saved-profile-longest-ssh-echo-gap",
+      "value": 28.34,
+      "unit": "s"
     }
   ],
   "limits": [
     "All three BSSIDs advertised the PSK and SAE AKM suites (2 and 8). The scan records contained no Mobility Domain information element. The controller had fast transition disabled for this ESS. The client selected SAE and the controller recorded no fast transition.",
     "The test recorded no BSSID change before the three-CPU panic. The controller association alone does not establish an IP path.",
     "The echo gap measures the time between replies. Its cause and the duration of any wireless outage remain unknown. The separate 24.78-second observation in the client-requested roaming record has no established causal link to the heartbeat panic.",
-    "The saved three-CPU log for the cache change contained no panic or heartbeat report before the next boot. Its timestamps use kernel uptime. The SSH probe used elapsed time from the start of the test. The cause of the loss of service remains unknown."
+    "The saved three-CPU log for the cache change contained no panic or heartbeat report before the next boot. Its timestamps use kernel uptime. The SSH probe used elapsed time from the start of the test. The cause of the loss of service remains unknown.",
+    "The diagnostic boot confirms ACTLR.SMP was set at both sample points on each CPU. Its saved log contained no second association or panic. This check leaves both cache integrity and the cause of the loss of service open."
   ],
   "source_refs": [
     "emberbsd-aic8800dc-u02-station",
