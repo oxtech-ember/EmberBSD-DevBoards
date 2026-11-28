@@ -1,0 +1,83 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-station",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-28",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "Installed GENERIC uImage on FAT for the cold boot",
+      "revision": "e2267e6d70f3d98f849358605350ca0b64dfd9ac with the U02 station change before review fixes",
+      "sha256": "9b143b64ddedc67a507ef44ac5aa01160763d38304452ec008a94dca86fdfec2",
+      "reference": null
+    },
+    {
+      "name": "Installed GENERIC uImage on FAT for the published change",
+      "revision": "e2267e6d70f3d98f849358605350ca0b64dfd9ac with the diff published as 0dbc5acf22f8e2c136f49b0a32ad11b6a812df17",
+      "sha256": "2f8f559f91bd3d895e1037760402aa1715101f6c67d9abec8950189a10030702",
+      "reference": null
+    },
+    {
+      "name": "Board tree on FAT",
+      "revision": "sys/arch/arm/dts/rk3506b-luckfox-lyra-zero-w.dts at e2267e6d",
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": null
+    },
+    {
+      "name": "Factory NAND station files on FFS",
+      "revision": "g0a86431",
+      "sha256": "d427276066df05c67d514e80ee46fe8cf03a28ba3703ef596a2ccc2c80e9a05f",
+      "reference": null
+    }
+  ],
+  "scenario": "Install the uImage, ELF and board tree with the previous pair kept for rollback. Remove power, then let U-Boot run /boot.scr from microSD. After multi-user startup, query wpa_cli status, the dhcpcd lease and the kernel log. From a host on the same network, log in with SSH to the board's mDNS name with a pinned host key and run hostname. Transfer 3 x 13 MB from the board and 11 MB to it over SSH. Install the published change the same way and repeat the checks after an orderly reboot.",
+  "expected": "The radio is prepared before the station attaches. The station associates with the saved network through SAE with required PMF, holds a DHCP lease and accepts SSH by name.",
+  "observed": "The kernel applied 70 patch blocks with no rejection and 96 of 96 patch table rows. The DPD calibration program returned 0 and the marker became present. The boot ROM handoff returned status 0, the stack started and RF calibration completed. aicwf0 attached in normal mode with external SAE and firmware PMF. wpa_supplicant reported wpa_state=COMPLETED, key_mgmt=SAE, pmf=1 and mgmt_group_cipher=BIP. dhcpcd reported BOUND with a 25200 s lease. The SSH client verified the pinned host key. The remote hostname matched the expected board name. The transfers completed. The published change gave the same results after the orderly reboot. Each block write returned a status word.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "patch-blocks-rejected",
+      "value": 0,
+      "unit": "blocks"
+    },
+    {
+      "name": "patch-table-rows-applied",
+      "value": 96,
+      "unit": "rows"
+    },
+    {
+      "name": "dhcp-lease",
+      "value": 25200,
+      "unit": "s"
+    },
+    {
+      "name": "ssh-download-13-mb",
+      "value": 4,
+      "unit": "s"
+    },
+    {
+      "name": "ssh-upload-11-mb",
+      "value": 8,
+      "unit": "s"
+    }
+  ],
+  "limits": [
+    "The PCB revision is unknown. The cold boot ran the kernel before review fixes. The published change was checked after an orderly reboot.",
+    "Two earlier runs of equivalent code stopped interrupt service on CPU0 at the first data transfer and needed a power cycle. Three later boots did not repeat it. The cause is not known.",
+    "Under Wi-Fi load the UART console reported silo overflows. File transfers over UART are unreliable while the station is active.",
+    "Rejection of forged protected broadcast management frames was not tested."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio",
+    "lyra-sdk-snapshot"
+  ]
+}

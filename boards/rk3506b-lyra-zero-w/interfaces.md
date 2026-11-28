@@ -24,6 +24,9 @@ The clock uses GPIO3_A0, command uses GPIO3_A1 and DAT0–DAT3 use GPIO3_A2–A5
 
 ## USB, Wi-Fi and antenna selection
 
+With the factory NAND station files, `aicwf0` completed WPA3-SAE with required PMF, obtained a DHCP lease and carried SSH by mDNS name.
+The pre-review kernel passed after a cold microSD boot. The published driver at `0dbc5acf` passed after an orderly reboot. [Native WPA3 station and SSH checks](evidence/radio-usb-wpa3-station.json)
+
 The vendor DTS sets OTG0 to peripheral mode on H3 and OTG1 to host mode.
 OTG1 feeds the CH334F hub (U4). Hub port 1 connects to the radio (U10), port 2 to the USB-C host connector (H1),
 and port 3 to the four-contact USB header (H5). The schematic identifies U10 as `SKI.WB800DCS.2`.
@@ -60,7 +63,7 @@ In a separate 261020 RAM boot, all three OEM divider confirmations echoed the re
 On cold boot, the diagnostic kernel read the same radio IDs and FullMAC version. The DWC2 root hub reported `illegal enable change`.
 The downstream hub and WLAN interface enumerated. Firmware returned status 1 to the request to create a station (`MM_ADD_IF_REQ`).
 The diagnostic recorded no scan completion or beacon. The kernel exposed no WLAN interface to WPA or DHCP.
-Multi-user init started `mdnsd` and `sshd`. SSH over Wi-Fi still requires a working association and IP configuration. [Cold boot observation](evidence/sd-multiuser.json)
+Multi-user init started `mdnsd` and `sshd`. That diagnostic build provided no SSH over Wi-Fi. [Cold boot observation](evidence/sd-multiuser.json)
 
 After `/sbin/shutdown -r now`, the kernel loaded from microSD attached the receive-only station `aicwf0` to `uaicfw0`.
 At the root console, `ifconfig aicwf0 up` succeeded. The scan command is `ifconfig aicwf0 list scan`.
@@ -79,9 +82,9 @@ One card boot stopped on a CPU heartbeat timeout. After recovery, two orderly ca
 Both scans stopped at station creation. Its rollback pair was `2d7a76ae`.
 [Physical station check](evidence/radio-usb-station.json) · [EmberBSD ifconfig implementation](https://github.com/oxtech-ember/EmberBSD/blob/e485e7de2689b7c1226b4803c1934adabdd7f071/sbin/ifconfig/ieee80211.c)
 
-The installed kernel with the `e2267e6d` driver reported the DPD marker absent before WLAN setup, as in both RAM boots.
+The earlier kernel with the `e2267e6d` driver reported the DPD marker absent before WLAN setup, as in both RAM boots.
 The passive station attached. On the recovered card boot, station creation returned firmware status 1 and direct SSH stopped at name resolution.
-The verified rollback kernel is `c0f75680`. [Native marker and card checks](evidence/radio-usb-calibration.json) · [EmberBSD marker check](https://github.com/oxtech-ember/EmberBSD/blob/e2267e6d70f3d98f849358605350ca0b64dfd9ac/sys/dev/usb/uaicfw.c)
+Its verified rollback kernel was `c0f75680`. [Native marker and card checks](evidence/radio-usb-calibration.json) · [EmberBSD marker check](https://github.com/oxtech-ember/EmberBSD/blob/e2267e6d70f3d98f849358605350ca0b64dfd9ac/sys/dev/usb/uaicfw.c)
 
 A later EmberBSD RAM diagnostic read GPIO1_C5 high as an input and GPIO1_C7 high as an output after root mount.
 The onboard antenna was selected. The radio confirmed stack start, the transmit power setting and four RF table commands.

@@ -2472,6 +2472,14 @@
       "revision": "Luckfox_Lyra_Zero_W_MicroSD_261020.zip",
       "reviewed_at": "2026-11-27",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-aic8800dc-u02-station",
+      "title": "EmberBSD AIC8800DC U02 normal-mode station start",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/0dbc5acf22f8e2c136f49b0a32ad11b6a812df17",
+      "revision": "0dbc5acf22f8e2c136f49b0a32ad11b6a812df17",
+      "reviewed_at": "2026-11-28",
+      "sha256": null
     }
   ]
 }

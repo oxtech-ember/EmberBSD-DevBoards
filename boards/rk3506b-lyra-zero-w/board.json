@@ -30,7 +30,8 @@
     "emberbsd-lyra-dwc2-port-reset",
     "emberbsd-aic8800dc-station-survey",
     "emberbsd-ifconfig-wireless-scan",
-    "luckfox-zero-w-buildroot-261020"
+    "luckfox-zero-w-buildroot-261020",
+    "emberbsd-aic8800dc-u02-station"
   ],
   "capabilities": [
     {
@@ -63,7 +64,7 @@
       "id": "wifi",
       "hardware": "present",
       "emberbsd": "partial",
-      "scope": "EmberBSD attaches aicwf0. Kernel c0f75680 verified the six factory NAND station files on microSD. Both scan attempts stopped at station creation with firmware status 1. A RAM diagnostic timed out during RF calibration. EmberBSD beacon reception, association, DHCP and SSH over Wi-Fi remain unverified. Luckfox Linux completed WPA3-SAE association and DHCP.",
+      "scope": "The U02 radio attached as aicwf0 with the six factory NAND station files. The pre-review kernel completed WPA3-SAE with required PMF after a cold microSD boot. The published driver at 0dbc5acf repeated the check after an orderly reboot. Both boots obtained a DHCP lease and accepted SSH by mDNS name. Two earlier runs lost CPU0 interrupt service at the first data transfer. The cause remains open. The driver configures 2.4 GHz channels 1 through 11.",
       "source_refs": [
         "lyra-zero-w-schematic",
         "lyra-zero-w-radio",
@@ -74,7 +75,8 @@
         "emberbsd-lyra-dwc2-port-reset",
         "emberbsd-aic8800dc-station-survey",
         "emberbsd-ifconfig-wireless-scan",
-        "luckfox-zero-w-buildroot-261020"
+        "luckfox-zero-w-buildroot-261020",
+        "emberbsd-aic8800dc-u02-station"
       ]
     },
     {
