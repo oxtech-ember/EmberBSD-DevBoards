@@ -2536,6 +2536,22 @@
       "revision": "0cc218029274f519950fa747fda302dcf426330b",
       "reviewed_at": "2026-11-29",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-aic8800dc-ft-psk",
+      "title": "EmberBSD FT-PSK over the air for the AIC8800DC station",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/c308bc3eea262745cb71d01a462c8495a77a9288",
+      "revision": "c308bc3eea262745cb71d01a462c8495a77a9288",
+      "reviewed_at": "2026-11-30",
+      "sha256": null
+    },
+    {
+      "id": "ports-wpa-supplicant-ft-psk",
+      "title": "EmberBSD Ports wpa_supplicant FT-PSK for the BSD external SAE channel",
+      "url": "https://github.com/oxtech-ember/EmberBSD-Ports/commit/77e13ef0610d9f7cff9a8f1359ed1254f3ffda7c",
+      "revision": "77e13ef0610d9f7cff9a8f1359ed1254f3ffda7c",
+      "reviewed_at": "2026-11-30",
+      "sha256": null
     }
   ]
 }

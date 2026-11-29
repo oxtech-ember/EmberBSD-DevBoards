@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa2-ft-psk",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-30",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage with FT-SAE and FT-PSK over the air for the AIC8800DC U02",
+      "revision": "c308bc3eea262745cb71d01a462c8495a77a9288",
+      "sha256": "f8abee7e6d366e09fe84cd491ef165769c2d997dcad8c16b57e1f3e985b13d54",
+      "reference": null
+    },
+    {
+      "name": "wpa_supplicant 2.12 with the Ports FT-SAE and FT-PSK patch and CONFIG_IEEE80211R",
+      "revision": "77e13ef0610d9f7cff9a8f1359ed1254f3ffda7c",
+      "sha256": "22609386f3ca7e0093901e2a573552684f289501ab1bcb05bb14e4f0bdcf6012",
+      "reference": null
+    },
+    {
+      "name": "Luckfox Lyra Zero W station DTB",
+      "revision": null,
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    }
+  ],
+  "scenario": "Boot the image from RAM with three CPUs online. Run the supplicant with key_mgmt FT-PSK WPA-PSK, CCMP and PMF off. Connect to a Keenetic controller (A, 50:ff:20:7a:1f:42, 2462 MHz) and one extender (B, 50:ff:20:7b:11:e0, 2432 MHz) of one mesh. Both nodes advertise PSK, FT-PSK, SAE and FT-SAE with mobility domain 0x314b and share FT keys between nodes. After the first association, request three moves with wpa_cli roam and ping the gateway after each. Then keep one SSH session open from the host that prints a line every 0.2 seconds, and request four more moves from the UART console. Afterwards restart the supplicant with the FT-SAE profile and request one move.",
+  "expected": "The first association uses FT-PSK with a four-way handshake. Each later move completes FT authentication and an FT reassociation without a four-way handshake, the gateway answers and the SSH session survives. FT-SAE still works on the same kernel.",
+  "observed": "The kernel reported FT-SAE and FT-PSK at attach. The first association to B used FT-PSK with a four-way handshake. All seven requested moves between the two nodes logged an FT authentication response with status 0, an FT reassociation status 0 and FT: Reassociation Response done, with no further four-way handshake. Each move took 31.0 to 56.7 ms from the FT authentication request to the reassociation response. After each of the first three moves the station showed the requested BSSID with FT-PSK and COMPLETED, and three of three gateway pings succeeded. The SSH session survived the last four moves; the largest gap between its lines on the host was 1.100 seconds. With the FT-SAE profile, one move completed with FT reassociation status 0 and three of three gateway pings.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "ft-psk-transitions",
+      "value": 7,
+      "unit": "consecutive FT-PSK moves with reassociation status 0"
+    },
+    {
+      "name": "ft-request-to-reassociation-max",
+      "value": 56.7,
+      "unit": "ms from the FT authentication request to the reassociation response"
+    },
+    {
+      "name": "ssh-maximum-gap",
+      "value": 1.1,
+      "unit": "s between SSH lines printed every 0.2 s across four moves"
+    }
+  ],
+  "limits": [
+    "All moves were requested by the client. Automatic FT moves chosen by the supplicant were not observed.",
+    "The controller log was not captured for these moves.",
+    "FT-PSK was tested with PMF off. The kernel admits FT-PSK only without PMF, as for WPA2-PSK.",
+    "Only the AIC8800DC U02 advertises FT. FT over the DS was not tested; these nodes do not advertise it."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800dc-ft-psk",
+    "ports-wpa-supplicant-ft-psk",
+    "emberbsd-aic8800dc-ft-sae",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio"
+  ]
+}
