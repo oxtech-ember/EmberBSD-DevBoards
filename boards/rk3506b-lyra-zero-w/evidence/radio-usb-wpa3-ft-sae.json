@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-ft-sae",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-29",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage with FT-SAE over the air for the AIC8800DC U02",
+      "revision": "738b0bf9268cc1858503724fed2938e99e373dc4",
+      "sha256": "c4eca6b82a5ec093e3575cf78d7967a35d540c15e0659b3171889f2578bae8ca",
+      "reference": null
+    },
+    {
+      "name": "wpa_supplicant 2.12 with the Ports FT-SAE patch and CONFIG_IEEE80211R",
+      "revision": "0cc218029274f519950fa747fda302dcf426330b",
+      "sha256": "ebac4aec165f4aef545834ec749a0217c88e3f48fbca82a73368acbfd945e6c3",
+      "reference": null
+    },
+    {
+      "name": "Luckfox Lyra Zero W station DTB",
+      "revision": null,
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    }
+  ],
+  "scenario": "Boot the image from RAM with three CPUs online. Run the supplicant with key_mgmt FT-SAE SAE and required PMF against a Keenetic controller (A, 50:ff:20:7a:1f:42) and one extender (B, 50:ff:20:7b:11:e0) of one mesh, which advertise FT-SAE with mobility domain 0x314b and share FT keys between nodes (ft iapp key). After the first association, request moves between A and B with wpa_cli roam. Ping the gateway after each move. In a second run, keep one SSH session open from the host that prints a line every 0.2 seconds, and request four more moves from the UART console.",
+  "expected": "The first association uses FT-SAE with a four-way handshake. Each later move to the other node completes FT authentication and an FT reassociation without SAE and without a four-way handshake, the gateway answers, and the SSH session survives.",
+  "observed": "The kernel reported FT-SAE at attach. The first association to B used FT-SAE and a four-way handshake. Nine requested moves alternated between A and B. Each one logged an FT authentication response with status 0, an FT reassociation status 0 and FT: Reassociation Response done, followed by key installation with no four-way handshake. From the FT authentication request to the reassociation response took 31.8 to 47.2 ms. After each of the first five moves the station status showed the requested BSSID with FT-SAE and COMPLETED, and three of three gateway pings succeeded. During the last four moves the SSH session stayed open; the largest gap between its lines on the host was 0.885 seconds. In an earlier run of the same flow on a development kernel, the controller logged successful FT authentication and an FT roam from B.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "ft-transitions",
+      "value": 9,
+      "unit": "consecutive FT moves with reassociation status 0"
+    },
+    {
+      "name": "ft-request-to-reassociation-max",
+      "value": 47.2,
+      "unit": "ms from the FT authentication request to the reassociation response"
+    },
+    {
+      "name": "ssh-maximum-gap",
+      "value": 0.885,
+      "unit": "s between SSH lines printed every 0.2 s across four moves"
+    }
+  ],
+  "limits": [
+    "All moves were requested by the client. Automatic FT moves chosen by the supplicant were not observed.",
+    "The controller log was not captured for this kernel build; its confirmation comes from an earlier development kernel with the same transition flow.",
+    "Without shared FT keys between nodes the target answered status 53, and the supplicant fell back to SAE.",
+    "Only the AIC8800DC U02 advertises FT-SAE. FT over the distribution system was not tested."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800dc-ft-sae",
+    "ports-wpa-supplicant-ft-sae",
+    "emberbsd-station-port-announce",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio"
+  ]
+}

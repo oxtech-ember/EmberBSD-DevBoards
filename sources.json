@@ -2520,6 +2520,22 @@
       "revision": "13a85e25e583f8a85af8b627ba7751e73f645998",
       "reviewed_at": "2026-11-29",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-aic8800dc-ft-sae",
+      "title": "EmberBSD FT-SAE over the air for the AIC8800DC station",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/738b0bf9268cc1858503724fed2938e99e373dc4",
+      "revision": "738b0bf9268cc1858503724fed2938e99e373dc4",
+      "reviewed_at": "2026-11-29",
+      "sha256": null
+    },
+    {
+      "id": "ports-wpa-supplicant-ft-sae",
+      "title": "EmberBSD Ports wpa_supplicant FT-SAE for the BSD external SAE channel",
+      "url": "https://github.com/oxtech-ember/EmberBSD-Ports/commit/0cc218029274f519950fa747fda302dcf426330b",
+      "revision": "0cc218029274f519950fa747fda302dcf426330b",
+      "reviewed_at": "2026-11-29",
+      "sha256": null
     }
   ]
 }
