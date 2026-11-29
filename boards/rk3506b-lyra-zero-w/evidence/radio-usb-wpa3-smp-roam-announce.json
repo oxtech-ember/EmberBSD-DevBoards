@@ -1,0 +1,61 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-smp-roam-announce",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-29",
+  "layer": "physical",
+  "result": "inconclusive",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage that announces station addresses when the data port opens",
+      "revision": "13a85e25e583f8a85af8b627ba7751e73f645998",
+      "sha256": "617f9998f096e37fd98590f073d085047b81b30e82d9f87a3e382c735ea786a4",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-roam-announce.json"
+    },
+    {
+      "name": "Luckfox Lyra Zero W station DTB",
+      "revision": null,
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    }
+  ],
+  "scenario": "Boot the image from RAM with three CPUs online. Use a WPA3-SAE profile with required PMF and both background scan intervals set to 30 seconds. Open SSH by mDNS name with a pinned host key and default address selection. Send numbered echo requests every 0.5 seconds over the one connection. Send no other station traffic, no ping and no DHCP request. Three times, 80 seconds apart, ask the supplicant to join the weakest BSSID in the scan and let it choose the BSSID afterwards. Check station status every five seconds. Capture SSH, ARP and ICMPv6 headers for the station address on the host in the last trial. Read the controller mesh log before and after each trial. Open a fresh session by name to check the online CPU count.",
+  "expected": "The one SSH process keeps returning echoes in order through every move. Each station sample shows SAE, PMF and the original IPv4 address once associated. The controller logs the moves. Three CPUs remain online.",
+  "observed": "In the captured trial the connection used IPv6 link-local addresses. It returned 475 echoes in order and was still open at 247.6 seconds. The station moved from B to A on request. The next request named the current BSSID. The station reported ASSOCIATING and DISCONNECTED, then the supplicant selected B. A later request moved it to A. The controller mesh log recorded four events for the station address, including departure from A and association with B 11 seconds later. All 47 samples kept the original IPv4 address. Every associated sample reported SAE and PMF. The largest reply gap was 11.188 seconds and matched the disconnected interval. The host received two unsolicited neighbor advertisements and an ARP announcement from the station 11.078 seconds into the gap. The first SSH reply followed 0.11 seconds later. The other gaps were at most 0.89 seconds. The host capture dropped no packets. A fresh login confirmed three CPUs online. In an earlier trial without capture, the station made two supplicant-selected moves to B after requests that named its current BSSID. The same SSH process returned 480 echoes in order. The largest gap was 47.04 seconds. In another trial, extender C disappeared from scans after it was chosen as the target. The station was disconnected for about 20 seconds and the SSH client exited with a timeout.",
+  "duration_seconds": 248,
+  "measurements": [
+    {
+      "name": "captured-trial-maximum-gap",
+      "value": 11.188,
+      "unit": "s between consecutive SSH replies"
+    },
+    {
+      "name": "announcement-to-first-reply",
+      "value": 0.11,
+      "unit": "s on the host"
+    },
+    {
+      "name": "uncaptured-trial-maximum-gap",
+      "value": 47.04,
+      "unit": "s between consecutive SSH replies"
+    }
+  ],
+  "limits": [
+    "The moves followed client requests. Without a request, the station stayed at A for 80 seconds while B was 29 dB stronger. Fully automatic moves were not observed in these trials.",
+    "A request that names the current BSSID disconnected the station for about 10 seconds. The cause of that reassociation delay is not identified.",
+    "Extender C was excluded as a target because it repeatedly disappeared from 2.4 GHz scans during the session. The 47-second gap was not captured, so its cause is unknown.",
+    "The SSH session used IPv6. The IPv4 announcement path is covered by the paired-capture evidence."
+  ],
+  "source_refs": [
+    "emberbsd-station-port-announce",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio"
+  ]
+}

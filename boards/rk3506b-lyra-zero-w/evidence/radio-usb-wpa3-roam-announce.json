@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-usb-wpa3-roam-announce",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-11-29",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, populated USB radio"
+  },
+  "inputs": [
+    {
+      "name": "GENERIC uImage that announces station addresses when the data port opens",
+      "revision": "13a85e25e583f8a85af8b627ba7751e73f645998",
+      "sha256": "617f9998f096e37fd98590f073d085047b81b30e82d9f87a3e382c735ea786a4",
+      "reference": null
+    },
+    {
+      "name": "Luckfox Lyra Zero W station DTB",
+      "revision": null,
+      "sha256": "59f9bf8670097d4de7cb3dfd082ca9ff4305daf7b04fd26b7b44ed2bdade2e64",
+      "reference": "boards/rk3506b-lyra-zero-w/evidence/radio-usb-wpa3-station.json"
+    }
+  ],
+  "scenario": "Boot the image from RAM with three CPUs online. Use a WPA3-SAE profile with required PMF. Keep one SSH connection open from the host and send numbered echoes. Request moves from A to B, B to C, then C to A across one controller and two extenders of the same mesh. Send no station probes and no DHCP request. Capture packet headers on the host and on aicwf0. Run the trial twice on the same kernel: first with net.link.ieee80211.vap0.announce_on_port set to 0, then set to 1. Pair host and station segments by addresses, ports, flags, sequence and acknowledgement numbers.",
+  "expected": "With announcements off, host segments sent after the move to C do not reach aicwf0 while the station still receives frames from the new access point. With announcements on, the station sends an address announcement after each move and the existing SSH connection keeps returning echoes.",
+  "observed": "Both trials reached each BSSID with SAE, PMF and the same IPv4 address. With announcements off, the last station reply reached the host 0.8 seconds before the station status showed C. The host then sent 47 segments of the SSH flow over 18.4 seconds and reset the connection. Only the first of these segments, sent before the move, appeared on aicwf0. During that interval aicwf0 recorded a unicast ARP request from extender C to the station address and the station reply. The controller bridge table had no row for the station at the checkpoints from 12 to 79 seconds and had one at 92 seconds. New SSH connections timed out from 20 to 79 seconds and succeeded at 92 seconds. With announcements on, aicwf0 recorded a gratuitous ARP request from the station within one second of each status sample that first showed a new BSSID. 2501 of 2509 TCP segments captured on the host matched segments captured on aicwf0. The largest gap between station replies on the host was 0.636 seconds. The host sent no reset. New SSH connections succeeded at all ten checkpoints. Both capture endpoints reported zero kernel capture drops in both trials.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "announcements-off-undelivered-segments",
+      "value": 46,
+      "unit": "host SSH segments after the last reply that never appeared on aicwf0"
+    },
+    {
+      "name": "announcements-off-retransmission-span",
+      "value": 18.4,
+      "unit": "s from the last station reply to the host reset"
+    },
+    {
+      "name": "announcements-on-maximum-gap",
+      "value": 0.636,
+      "unit": "s between consecutive SSH replies"
+    }
+  ],
+  "limits": [
+    "Each setting was tested once on one B to C move between two extenders. The station radio received a unicast frame from extender C during the failed interval, so the loss is in mesh forwarding of host unicast to the station address. The captures do not show which bridge held the stale entry.",
+    "The moves were requested by the client. A separate run checks automatic moves.",
+    "The controller and extenders later advertised FT-PSK and FT-SAE with mobility domain 0x314b. The station supplicant listed only SAE for these BSSIDs. No FT-SAE association was attempted."
+  ],
+  "source_refs": [
+    "emberbsd-station-port-announce",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-zero-w-radio"
+  ]
+}

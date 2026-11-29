@@ -2512,6 +2512,14 @@
       "revision": "8787ebb7d4ba438fe84f7fdfba5264a6e5c31670",
       "reviewed_at": "2026-11-28",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-station-port-announce",
+      "title": "EmberBSD station address announcement when the data port opens after a roam",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/13a85e25e583f8a85af8b627ba7751e73f645998",
+      "revision": "13a85e25e583f8a85af8b627ba7751e73f645998",
+      "reviewed_at": "2026-11-29",
+      "sha256": null
     }
   ]
 }
