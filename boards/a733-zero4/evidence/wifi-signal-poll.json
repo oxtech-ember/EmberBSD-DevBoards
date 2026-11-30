@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-wifi-signal-poll",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-11-30",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, AIC8800D80 on SDIO, firmware 0x06090101"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64_ORANGEPI_ZERO4 kernel image",
+      "revision": "c1d6a3e4cdad",
+      "sha256": "7c4d51706550e624c536e935a3045744f67ca0a7d7cc524821950cdd96c6852a",
+      "reference": null
+    },
+    {
+      "name": "wpa_supplicant 2.12 with the Ports FT-SAE, control socket and station signal patches, static aarch64 build",
+      "revision": "16f7abec5",
+      "sha256": "2a6e766132aea11ac14641a4e14cbc51c804a6fcb8507c9aa200c10c286b0231",
+      "reference": null
+    }
+  ],
+  "scenario": "Boot the kernel with Wi-Fi as the only network link. Join SmolevWi-Fi with SAE on 5300 MHz through a Keenetic mesh node. Run wpa_cli signal_poll four times over about 30 seconds and ping the default gateway three times.",
+  "expected": "signal_poll reports the received signal, its average, the 80 MHz channel width and the centre frequency instead of 0 dBm and 20 MHz (no HT).",
+  "observed": "The station joined with SAE after reboot. signal_poll reported RSSI from -62 to -60 dBm, AVG_RSSI from -61 to -57 dBm, WIDTH=80 MHz and CENTER_FRQ1=5290. Before the change it reported RSSI=0 and WIDTH=20 MHz (no HT). The gateway answered 3 of 3 pings with an average round trip of 2.5 ms.",
+  "duration_seconds": null,
+  "measurements": [],
+  "limits": [
+    "LINKSPEED stays 0: the driver does not report the TX rate yet.",
+    "The RSSI comes from the firmware receive vector; it was not compared with an external meter."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800d80-sdio-commands"
+  ]
+}

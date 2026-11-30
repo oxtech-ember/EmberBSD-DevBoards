@@ -19,7 +19,7 @@
 | NPU | The opt-in DTB and privileged tile ioctl ran the fixed INT8 profile at 300 MHz. The 24-frame 96 × 96 clip and cold and warm runs of a 720 × 540 frame matched the CPU reference. |
 
 Wi-Fi requires `fmacfw_8800d80_u02.bin`; Bluetooth requires four vendor patch files.
-The [SDIO command test](evidence/wifi-sdio-commands.json) compares interrupts and throughput with the earlier kernel. The [D80 FT test](evidence/wifi-ft-d80.json) records the reassociation orders that the firmware did not complete.
+The [SDIO command test](evidence/wifi-sdio-commands.json) compares interrupts and throughput with the earlier kernel. The [D80 FT test](evidence/wifi-ft-d80.json) records the reassociation orders that the firmware did not complete. The [signal test](evidence/wifi-signal-poll.json) checks the RSSI, channel width and centre frequency that `signal_poll` reports.
 Their implementation owner is EmberBSD `aicwf`; firmware is not redistributed by this catalog.
 The cited profile does not advertise 802.11ac or 802.11ax.
 Qualify Zero 4 radio and accelerator behavior with evidence for Zero 4; identify Zero 3W results as separate evidence.
