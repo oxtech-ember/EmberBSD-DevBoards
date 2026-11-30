@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-wifi-signal-monitor",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-11-30",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, AIC8800D80 on SDIO, firmware 0x06090101"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64_ORANGEPI_ZERO4 kernel image",
+      "revision": "c1d6a3e4cdad",
+      "sha256": "7c4d51706550e624c536e935a3045744f67ca0a7d7cc524821950cdd96c6852a",
+      "reference": null
+    },
+    {
+      "name": "wpa_supplicant 2.12 with the Ports station signal patch and bgscan simple, static aarch64 build",
+      "revision": "47b6e761f",
+      "sha256": "b528b1b3634702a303f2b6adb560ee4e3e306c9c2bf473d86aece162f032a2e5",
+      "reference": null
+    }
+  ],
+  "scenario": "With Wi-Fi as the only network link and SAE on 5300 MHz, set a signal threshold with wpa_cli signal_monitor (-59 dBm, hysteresis 1), then set bgscan simple on the current network at runtime with thresholds of -50 and -65 dBm. Watch the control interface events.",
+  "expected": "A signal change event when the smoothed signal crosses the threshold by more than the hysteresis. bgscan uses the short interval below the threshold.",
+  "observed": "signal_monitor reported -61 dBm below and then -58 dBm above the -59 dBm threshold. With bgscan at -65 dBm the first event reported -62 dBm above. At -50 dBm events reported -59 and -64 dBm below, and bgscan scanned 24 seconds later; the station stayed on the strongest node. The station stayed connected throughout.",
+  "duration_seconds": null,
+  "measurements": [],
+  "limits": [
+    "The signal is polled every 2 seconds, so a change shorter than that can be missed.",
+    "No roam caused by bgscan was observed: the station was already on the strongest node.",
+    "bgscan was set at runtime only; wpa_supplicant.conf was not changed."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800d80-sdio-commands"
+  ]
+}
