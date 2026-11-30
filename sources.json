@@ -2552,6 +2552,14 @@
       "revision": "77e13ef0610d9f7cff9a8f1359ed1254f3ffda7c",
       "reviewed_at": "2026-11-30",
       "sha256": null
+    },
+    {
+      "id": "emberbsd-aic8800d80-sdio-commands",
+      "title": "EmberBSD AIC8800D80 SDIO buffer accounting, transmit batching and receive draining",
+      "url": "https://github.com/oxtech-ember/EmberBSD/commit/f9b4624bca8d87fe72c25fd88d2c639849bbb940",
+      "revision": "f9b4624bca8d87fe72c25fd88d2c639849bbb940",
+      "reviewed_at": "2026-11-30",
+      "sha256": null
     }
   ]
 }

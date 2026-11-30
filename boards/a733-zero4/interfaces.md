@@ -3,7 +3,7 @@
 | Function | Current bounded evidence |
 |---|---|
 | Ethernet | Gigabit full-duplex YT8531 with measured RGMII delays. The combined CPU6 graphics profile sustained TCP above 933 Mbit/s. One short UDP receive trial lost 180 datagrams at the socket-buffer boundary. |
-| Wi-Fi | AIC8800D80 WPA2/CCMP, 2.4 and 5 GHz, one-stream 802.11n up to 40 MHz; 30–48 Mbit/s through SSH at 5 GHz |
+| Wi-Fi | AIC8800D80 on 2.4 and 5 GHz; WPA3-SAE and VHT80 at 5 GHz. With batched SDIO transfers, TCP to a Mac on the same channel ran at 93 Mbit/s out and 58 Mbit/s in, with 81% and 65% fewer SDIO interrupts. FT reassociation does not complete with firmware 0x06090101 |
 | Bluetooth | Classic inquiry, service query, Secure Connections pairing and stored-key reconnect; BLE unsupported in the cited implementation |
 | CPU and temperature | Eight cores, five calibrated sensors and speed-grade 0x04 voltage/frequency operation |
 | PMIC and I2C | AXP8191 outputs read, two core supplies driven; always-on I2C works |
@@ -19,6 +19,7 @@
 | NPU | The opt-in DTB and privileged tile ioctl ran the fixed INT8 profile at 300 MHz. The 24-frame 96 × 96 clip and cold and warm runs of a 720 × 540 frame matched the CPU reference. |
 
 Wi-Fi requires `fmacfw_8800d80_u02.bin`; Bluetooth requires four vendor patch files.
+The [SDIO command test](evidence/wifi-sdio-commands.json) compares interrupts and throughput with the earlier kernel. The [D80 FT test](evidence/wifi-ft-d80.json) records the reassociation orders that the firmware did not complete.
 Their implementation owner is EmberBSD `aicwf`; firmware is not redistributed by this catalog.
 The cited profile does not advertise 802.11ac or 802.11ax.
 Qualify Zero 4 radio and accelerator behavior with evidence for Zero 4; identify Zero 3W results as separate evidence.

@@ -50,9 +50,10 @@
       "id": "wifi",
       "hardware": "present",
       "emberbsd": "partial",
-      "scope": "WPA2/CCMP on both bands with 802.11n; requires vendor firmware.",
+      "scope": "WPA2/CCMP and WPA3-SAE with PMF; VHT80 at 5 GHz with batched SDIO transfers. FT does not complete with firmware 0x06090101. Requires vendor firmware.",
       "source_refs": [
-        "os-zero4-reference"
+        "os-zero4-reference",
+        "emberbsd-aic8800d80-sdio-commands"
       ]
     },
     {

@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-wifi-ft-d80",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-11-30",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, AIC8800D80 on SDIO, firmware 0x06090101"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64_ORANGEPI_ZERO4 trial images that advertise FT on the D80, one with a request-order probe",
+      "revision": null,
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "wpa_supplicant 2.12 with the Ports FT-SAE and FT-PSK patch, static aarch64 build",
+      "revision": "77e13ef06",
+      "sha256": null,
+      "reference": null
+    }
+  ],
+  "scenario": "Join SmolevWi-Fi with key_mgmt FT-SAE SAE on 5300 MHz. Request moves between three Keenetic mesh nodes that advertise FT-SAE with mobility domain 0x394b. Try these FT reassociation orders: abandon the external authentication and send a type 2 connect request; the same with a disconnect request, a 100 ms pause, the MDE kept or the reassociation flag cleared, alone and combined; and a type 2 request without abandoning the authentication.",
+  "expected": "The firmware sends the FT reassociation and reports its result.",
+  "observed": "The first association used FT-SAE. In every move the target answered the FT authentication with status 0. Without abandoning the authentication, the connect request was refused with confirmation 8 (busy). In every other order the firmware acknowledged both requests with status 0 but sent no connect indication; after 10 seconds the supplicant timed out and joined again with SAE.",
+  "duration_seconds": null,
+  "measurements": [],
+  "limits": [
+    "The air was not captured, so it is not shown whether a reassociation request left the radio.",
+    "Only firmware 0x06090101 was tested. The DC U02 completes the same transition."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800d80-sdio-commands",
+    "emberbsd-aic8800dc-ft-sae"
+  ]
+}

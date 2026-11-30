@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-wifi-sdio-commands",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-11-30",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, AIC8800D80 on SDIO (4-bit, 50 MHz)"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64_ORANGEPI_ZERO4 raw image with SDIO buffer accounting, transmit batching and receive draining",
+      "revision": "f9b4624bca8d87fe72c25fd88d2c639849bbb940",
+      "sha256": "157bfaaa33399f5c0adf1a1b0ccb015067cc46c05f3b1b29346580b94278e73c",
+      "reference": null
+    },
+    {
+      "name": "EMBER64_ORANGEPI_ZERO4 raw image of 2026-11-26, the comparison",
+      "revision": null,
+      "sha256": "71d6e04706d069495453bdd2f7bc09d984e9cd4e0a2aa0aeade2dc018c9b0fa7",
+      "reference": null
+    },
+    {
+      "name": "Installed Zero 4 graphics DTB",
+      "revision": null,
+      "sha256": "48d133c92d3554db51d2667d5aa544ec2ca20dc4b2eb238308e9130706603d41",
+      "reference": null
+    }
+  ],
+  "scenario": "Boot each kernel from the card with the installed wpa_supplicant and the WPA3-SAE profile. The station joins a Keenetic mesh node on 5300 MHz with VHT80 at -23 dBm. A Mac on the same 5 GHz channel is the peer. Route the peer through aicwf0 with a host route. Send 50 MB over one TCP connection from the board (nc) and 50 MB to the board, twice each. Count sunximmc1 interrupts (irq 194) for each transfer.",
+  "expected": "The new kernel carries the same traffic with fewer SDIO interrupts and no transfer errors.",
+  "observed": "Comparison kernel: transmit 89.1 and 89.2 Mbit/s with 112947 and 112882 interrupts; receive 57.6 and 58.0 Mbit/s with 89386 and 88772 interrupts. New kernel: transmit 93.6 and 92.6 Mbit/s with 21793 and 21610 interrupts; receive 57.8 and 58.1 Mbit/s with 30845 and 30393 interrupts. Interface counters showed no errors. The same kernel ran FT-SAE and SAE joins, scans and SSH sessions during the session.",
+  "duration_seconds": null,
+  "measurements": [
+    {
+      "name": "tx-interrupts-per-50-mb",
+      "value": 21700,
+      "unit": "sunximmc1 interrupts, new kernel (comparison 112900)"
+    },
+    {
+      "name": "rx-interrupts-per-50-mb",
+      "value": 30600,
+      "unit": "sunximmc1 interrupts, new kernel (comparison 89100)"
+    },
+    {
+      "name": "tcp-transmit",
+      "value": 93.1,
+      "unit": "Mbit/s mean of two runs, new kernel (comparison 89.2)"
+    },
+    {
+      "name": "tcp-receive",
+      "value": 58.0,
+      "unit": "Mbit/s mean of two runs, new kernel (comparison 57.8)"
+    }
+  ],
+  "limits": [
+    "The peer was a Mac on Wi-Fi on the same channel, so each byte crossed the air twice. Throughput reflects that path, not the SDIO bus limit. A wired peer is needed for that.",
+    "The DTB limits the SDIO clock to 50 MHz. Whether the PG bank allows 1.8 V UHS modes is not established.",
+    "Finite transfers only; endurance was not tested."
+  ],
+  "source_refs": [
+    "emberbsd-aic8800d80-sdio-commands",
+    "os-zero4-reference"
+  ]
+}
