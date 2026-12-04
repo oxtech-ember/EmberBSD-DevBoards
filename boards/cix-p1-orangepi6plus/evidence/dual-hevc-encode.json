@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "cix-p1-dual-hevc-encode",
+  "target_id": "cix-p1-orangepi6plus",
+  "recorded_at": "2026-12-04",
+  "layer": "physical",
+  "result": "fail",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi 6 Plus, CIX P1, 32 GB"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64_CIX_ENGINE kernel (gzip)",
+      "revision": "829a8764ce171305bdffb2f348efb77fb92ec5ff",
+      "sha256": "c9c04d09a9e285acded786b4c0fa88ab4ab5a20e19ea63a58cb41fec0cc7c861",
+      "reference": null
+    },
+    {
+      "name": "CIX hevcenc.fwb pinned by the driver",
+      "revision": null,
+      "sha256": "2f745394cc8700233448d74cf4fb14d18eba547d2259de5e0bbf825a1efef56d",
+      "reference": null
+    }
+  ],
+  "scenario": "Open two FFmpeg hevc_v4l2m2m sessions on /dev/video0. Feed distinct synthetic NV12 sequences at 2048×1500 and 9 fps. Exclude 270 warm-up frames and 36 trailing frames on each side.",
+  "expected": "Each stream returns all 16,200 measured frames over a common 30-minute schedule. Every measured input stays within one frame period of that schedule.",
+  "observed": "Both streams returned all 16,506 submitted frames including warm-up and tail. Only input frame 621 on the left exceeded the timing tolerance. Both encoders acknowledged STOP, flushed both queues, joined interrupts and released their slots and DMA.",
+  "duration_seconds": 1800,
+  "measurements": [
+    {
+      "name": "measured-frames-per-stream",
+      "value": 16200,
+      "unit": "frames"
+    },
+    {
+      "name": "overlapping-measured-output",
+      "value": 1799.888875,
+      "unit": "s"
+    },
+    {
+      "name": "left-measured-output-rate",
+      "value": 8.99999,
+      "unit": "fps"
+    },
+    {
+      "name": "right-measured-output-rate",
+      "value": 8.999998,
+      "unit": "fps"
+    },
+    {
+      "name": "left-late-inputs",
+      "value": 1,
+      "unit": "frames"
+    },
+    {
+      "name": "right-late-inputs",
+      "value": 0,
+      "unit": "frames"
+    },
+    {
+      "name": "worst-input-lateness",
+      "value": 152200,
+      "unit": "us"
+    },
+    {
+      "name": "dma-pages-released-per-session",
+      "value": 30849,
+      "unit": "pages"
+    }
+  ],
+  "limits": [
+    "The timed result applies to synthetic inputs on the opt-in kernel. Stock EMBER64 attaches passively. The tested PCB revision was not recorded.",
+    "GStreamer v4l2h265enc passed a separate check with 18 measured frames per stream and 1.882 s of overlapping output. A 30-minute GStreamer check remains open."
+  ],
+  "source_refs": [
+    "os-cix-dual-hevc-engine"
+  ]
+}

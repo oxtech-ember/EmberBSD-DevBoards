@@ -38,9 +38,9 @@
       "id": "vpu",
       "hardware": "present",
       "emberbsd": "partial",
-      "scope": "One-core firmware bootstrap reaches SWITCHED_IN and PONG after bounded allocations. Exposed owners remain held and IRQ masked; no codec frame or independent decode is accepted.",
+      "scope": "The opt-in encoder delivered two 2048×1500 HEVC streams at 9 fps for 30 minutes through FFmpeg. All 16,200 measured frames per stream returned. One input exceeded the one-frame pacing tolerance. Stock EMBER64 attaches passively.",
       "source_refs": [
-        "os-cix-p1-reference"
+        "os-cix-dual-hevc-engine"
       ]
     },
     {

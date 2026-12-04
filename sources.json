@@ -362,6 +362,14 @@
       "sha256": "bd35605f1899c2e19076d8a9e366f87e5fd77da57de0ebbfae0dbb75f7d499db"
     },
     {
+      "id": "os-cix-dual-hevc-engine",
+      "title": "EmberBSD native CIX P1 encoder session engine",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/829a8764ce171305bdffb2f348efb77fb92ec5ff/sys/dev/acpi/cixvpu_acpi_boot.c",
+      "revision": "829a8764ce171305bdffb2f348efb77fb92ec5ff",
+      "reviewed_at": "2026-12-04",
+      "sha256": "4de91583d7c4189d52ca2582669cdfd7552493862525e702129dea8e19ac72c6"
+    },
+    {
       "id": "os-cix-vpu-attachment",
       "title": "EmberBSD native CIX VPU ACPI attachment",
       "url": "https://github.com/oxtech-ember/EmberBSD/blob/75f0decfa1a02288f1bca8520b96811f9d5567a6/sys/dev/acpi/cixvpu_acpi.c",

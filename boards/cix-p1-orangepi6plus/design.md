@@ -6,7 +6,7 @@ Source connector orientation, contact numbers, logic voltage and voltage toleran
 The DEBUG console routing result supplies none of those electrical limits.
 
 Treat clock ownership, reset, power resources, DMA translation, cache synchronization and firmware readiness as separate obligations.
-The CPU preparation fixture establishes no frame queues, throughput or codec application API.
+The [physical dual-encoder check](evidence/dual-hevc-encode.json) used two synthetic inputs and an opt-in kernel. Recheck sustained throughput and input timing on the target design.
 Do not release exposed DMA owners without a qualified hardware teardown.
 
 Provide independently recoverable firmware settings and a verified console path.

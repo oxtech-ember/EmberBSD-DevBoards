@@ -16,7 +16,7 @@ Distinct diagnostic kernels qualify distinct operations; they do not form one fu
 | RTC | The kernel uses EFI runtime services for the RX8900 clock; time set with `date(1)` survived one warm reboot, 0.007 s from a reference. Without a backup battery, it survived one short removal of input power and was lost after a later one: the RTC was 1838 days behind the file system time, and the kernel used the file system time. Retention with a battery and drift are unmeasured |
 | Thermal sensors | `envstat(8)` reads 13 ACPI thermal zones at 40–43 °C at idle; an installed NVMe SSD can add its composite temperature; accuracy, cooling control and endurance unqualified |
 | Watchdog | `sbsawdt0` attaches through the EmberBSD GTDT walk with a 5 s default period and `wdogctl(8)` lists it; the [OS owner](https://github.com/oxtech-ember/EmberBSD/blob/7cd7fe340fe49c4eb68ae7022a71074b3a8dc831/sys/dev/acpi/docs/gtdt-watchdog.md) records an armed reset after 5.08 s and 3 minutes with kernel tickles |
-| VPU | Manual firmware bootstrap reaches SWITCHED_IN and PONG; no submitted codec frame or independently decoded output |
+| VPU | Two simultaneous 2048×1500 HEVC streams with the opt-in kernel. One input exceeded the pacing tolerance in the [30-minute FFmpeg check](evidence/dual-hevc-encode.json). |
 | Other paths | Camera, HDMI, GPU, NPU, general GPIO/PPS and thermal endurance unaccepted |
 
 RTC, sensor and watchdog records: [warm reboot](evidence/efi-rtc-warm-reboot.json), [short power removal](evidence/efi-rtc-power-removal.json), [lost clock](evidence/efi-rtc-power-removal-no-battery.json) and [sensors and watchdog](evidence/sensors-watchdog-attach.json).
@@ -38,14 +38,18 @@ The bounded probe retained ordinary MTU 1500 afterward. It does not qualify came
 ## VPU resources and acceptance
 
 The observed `CIXH3010` describes two 64 KiB windows, GSI 358 and `_CCA=0`.
-Clock67 is the VPU APB gate. Four cores and four slots were identified; the bounded preparation/bootstrap profile uses one core.
-EMBER64 describes the VPU only and reports no autoconfiguration error ([evidence](evidence/ember64-autoconf-clean.json)).
-The AML GCLK query for clock67 returns SCMI NOT_FOUND on UEFI V1.4 and V1.5; the native SCMI channel reaches clock67 on V1.5.
-Noncoherent DMA, firmware ownership and safe teardown remain implementation contracts.
-A physical bootstrap completed the first allocation, fixed 512 KiB resize and a second 16 KiB allocation, followed by SWITCHED_IN and PONG.
-It retained exposed pages and claims with the IRQ masked. This is firmware protocol progress, not a codec session.
-A separate first-frame source profile selects 128×128 NV12; native execution and independent decode remain pending.
-The [VPU owner](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/acpi/docs/cix-vpu.md) owns resources, DMA, queues, firmware licensing and checks.
+Clock67 is the VPU APB gate. The block has four cores and four slots.
+Stock EMBER64 describes these resources passively. [Attachment evidence](evidence/ember64-autoconf-clean.json).
+The AML GCLK query for clock67 returns SCMI NOT_FOUND on UEFI V1.4 and V1.5. The native SCMI channel reaches clock67 on V1.5.
+
+On the opt-in `EMBER64_CIX_ENGINE` kernel, FFmpeg opened two hardware encoder sessions on `/dev/video0`.
+Each session returned 16,200 measured HEVC pictures from a distinct synthetic 2048×1500 NV12 sequence at a target of 9 fps.
+The measured output windows overlapped for 1,799.889 seconds.
+One input arrived 152.200 ms behind schedule, exceeding the 111.111 ms tolerance. The strict pacing check failed.
+Both sessions stopped and released 30,849 DMA pages each.
+GStreamer passed a separate short check with 18 measured frames per stream. [Physical evidence](evidence/dual-hevc-encode.json).
+
+The [VPU implementation](https://github.com/oxtech-ember/EmberBSD/blob/main/sys/dev/acpi/docs/cix-vpu.md) documents resources, DMA, queues, firmware and checks.
 
 ## Power and peripheral limits
 
@@ -108,6 +112,6 @@ Native SCMI reports BASE and CLOCK 2.0, 273 clocks and eight asynchronous slots 
 Clock67 rate telemetry is zero; this is not a measured gate waveform. The short CLOCK2.0 entity reply remains rejected.
 A separate manual native profile enables and disables clock67 around VPU identity 0x56648002, four cores/four slots and SVN 0xe0c1afe1.
 It does not control functional clock271, measure rails or establish unlimited runtime power management.
-The accepted closed VPU bootstrap requires a full power cycle before another epoch; warm retry and post-exposure reclamation are unqualified.
+The [encoder session check](evidence/dual-hevc-encode.json) verified normal release after STOP and both queue flushes. Recovery after a failed stop needs separate evidence.
 
 Sources: `os-cix-uart-scope`, `os-cix-gpio-scope`, `os-cix-platform-scope` and `os-cix-vpu-scope` in [sources.json](../../sources.json).
