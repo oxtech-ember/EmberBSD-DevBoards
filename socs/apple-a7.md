@@ -172,6 +172,16 @@ postmarketOS runs a generic port on this SoC family:
 The community boot method is identical to our target:
 extended DFU access → pongoOS → kernel + FDT + initramfs.
 
+### OrchardLinux on iPhone 5s (N51)
+
+A contributor [reported](https://github.com/OrchardLinux/orchard/pull/544) touch and Wi-Fi on a GSM iPhone 5s (N51, iPhone6,1) running Omarchy A 0.4.8 from internal storage.
+The test used a development kernel and development device data, and erased iOS.
+The [public Omarchy A 0.4.10 release](https://github.com/OrchardLinux/omarchy-a/releases/tag/v0.4.10) includes the N51 changes through Orchard 0.3.24. The installed test did not use this release.
+
+The [N51 device record](https://github.com/OrchardLinux/orchard/blob/v0.3.24/docs/devices/n51.md) lists charging and battery status as unsupported.
+Cold boot without a host, Plasma Mobile and testing on the Global N53 variant remain unverified for this result.
+This is a Linux reference, not evidence of EmberBSD support or a change to its RAM-boot scope.
+
 ## Source IDs
 
 Reference these in `sources.json`:
@@ -179,3 +189,6 @@ Reference these in `sources.json`:
 - `pongo-os` — pre-boot environment source
 - `som-howto` — community boot procedure
 - `pmos-apple` — postmarketOS device page
+- `orchard-n51-install` — physical Linux installation report for N51
+- `orchard-n51-device` — N51 support and limitations
+- `omarchy-a-0-4-10` — public Linux build provenance

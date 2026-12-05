@@ -282,6 +282,30 @@
       "sha256": null
     },
     {
+      "id": "orchard-n51-install",
+      "title": "OrchardLinux physical iPhone 5s N51 touch and Wi-Fi report",
+      "url": "https://github.com/OrchardLinux/orchard/pull/544",
+      "revision": "b51836d56d61053ae51cf0b8f52192b7f9fe4f99",
+      "reviewed_at": "2026-12-05",
+      "sha256": null
+    },
+    {
+      "id": "orchard-n51-device",
+      "title": "OrchardLinux iPhone 5s N51 device record in v0.3.24",
+      "url": "https://github.com/OrchardLinux/orchard/blob/v0.3.24/docs/devices/n51.md",
+      "revision": "v0.3.24",
+      "reviewed_at": "2026-12-05",
+      "sha256": null
+    },
+    {
+      "id": "omarchy-a-0-4-10",
+      "title": "Omarchy A v0.4.10 public build based on Orchard v0.3.24",
+      "url": "https://github.com/OrchardLinux/omarchy-a/releases/tag/v0.4.10",
+      "revision": "v0.4.10",
+      "reviewed_at": "2026-12-05",
+      "sha256": null
+    },
+    {
       "id": "netbsd-apple",
       "title": "NetBSD/evbarm on Apple Silicon (M1) boot architecture reference",
       "url": "https://wiki.netbsd.org/ports/evbarm/apple/",
