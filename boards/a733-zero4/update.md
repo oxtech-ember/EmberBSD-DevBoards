@@ -6,7 +6,7 @@ Use the [installed system update procedure](https://github.com/oxtech-ember/Embe
 
 For a fresh card, select the hardware with `-h orangepi-zero4` and pass the A733 family update profile with `-U ember/image/os-profiles/a733.json`.
 Follow the [common image build procedure](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/tools/docs/automatic-system-update.md#build-an-image-with-automatic-updates).
-The board configuration selects the profile `a733-zero4-ember64-minimal-noldap-comp`, the `EMBER64_ORANGEPI_ZERO4` kernel and the graphics device tree.
+The [A733 description](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/image/os-profiles/a733.json) selects the group profile `a733-ember64-minimal-noldap-comp`, the models `xunlong,orangepi-zero3w` and `xunlong,orangepi-zero4`, the `EMBER64` kernel and the group's device trees. The boot script selects the graphics device tree on the Zero 4.
 The card has an EFI boot partition and two FFS roots, `netbsd-root` (A) and `ember-root-b` (B).
 Slot B is left unformatted in the image. The updater formats it when it prepares the first candidate.
 
