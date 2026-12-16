@@ -35,4 +35,4 @@ The slot transaction was exercised with signed package installs, which use the s
 - The watchdog then reset the board. U-Boot started the confirmed slot B, and the history recorded `rolled-back A`. Slot B kept `picosha2` and did not receive `tcb-span`.
 
 The original health script was restored afterwards.
-An OS generation update on this board still needs a signed Zero 4 update descriptor in the release channel.
+An OS generation update on this board still needs a signed A733 group update descriptor, `os-update-a733-ember64-minimal-noldap-comp`, in the release channel.

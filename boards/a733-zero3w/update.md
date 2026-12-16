@@ -5,9 +5,9 @@ For OS updates on microSD with vendor U-Boot, select the procedure for the card'
 
 ## Two-slot microSD
 
-For a fresh card, select the hardware with `-h orangepi-zero3w`. Pass the [Zero 3W update profile](https://github.com/oxtech-ember/EmberBSD/blob/4786829fa46/ember/image/os-profiles/orangepi-zero3w.json) with `-U`.
+For a fresh card, select the hardware with `-h orangepi-zero3w`. Pass the A733 group update profile with `-U ember/image/os-profiles/a733.json`.
 Follow the [common image build procedure](https://github.com/oxtech-ember/EmberBSD/blob/4786829fa46/ember/tools/docs/automatic-system-update.md#build-an-image-with-automatic-updates).
-This profile uses the normal Zero 3W device tree and the stock `EMBER64` kernel with the minimal no-LDAP userland and `comp`.
+The [A733 description](https://github.com/oxtech-ember/EmberBSD/blob/main/ember/image/os-profiles/a733.json) selects the group profile `a733-ember64-minimal-noldap-comp`, the models `xunlong,orangepi-zero3w` and `xunlong,orangepi-zero4`, the stock `EMBER64` kernel and the group's device trees, with the minimal no-LDAP userland and `comp`.
 The card has an EFI boot partition and two FFS roots, `netbsd-root` (A) and `ember-root-b` (B).
 Reserve both roots for the OS. The updater rebuilds the inactive root for each trial.
 
