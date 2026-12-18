@@ -62,6 +62,7 @@ A shared SoC or UEFI firmware does not establish the same loader path.
 For a new design, use [From a board to your device](docs/device-design.md).
 For a new record, use [CONTRIBUTING](CONTRIBUTING.md) and [the data contract](docs/data-model.md).
 Run `ruby tools/validate.rb` and `ruby tools/check-validator.rb` after edits. Reading the catalog requires no tool installation.
+The [BSD 2-Clause License](LICENSE) applies to the original content of this repository. Linked third-party sources keep their own licenses.
 
 ## Ownership and scope
 

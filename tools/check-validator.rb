@@ -21,7 +21,7 @@ cases = {
 abort 'Baseline does not validate' unless CatalogValidator.new(root).run.empty?
 cases.each do |name, (path, mutation)|
   Dir.mktmpdir('devboards-check-') do |copy|
-    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md catalog.json sources.json].each do |entry|
+    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md LICENSE catalog.json sources.json].each do |entry|
       FileUtils.cp_r(File.join(root, entry), copy)
     end
     abort "Invalid baseline copy for #{name}" unless CatalogValidator.new(copy).run.empty?
@@ -36,7 +36,7 @@ end
 removed = {'missing linked document' => 'boards/a733-zero3w/update.md'}
 removed.each do |name, path|
   Dir.mktmpdir('devboards-check-') do |copy|
-    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md catalog.json sources.json].each do |entry|
+    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md LICENSE catalog.json sources.json].each do |entry|
       FileUtils.cp_r(File.join(root, entry), copy)
     end
     abort "Invalid baseline copy for #{name}" unless CatalogValidator.new(copy).run.empty?
@@ -52,7 +52,7 @@ malformed = {
 }
 malformed.each do |name, mutation|
   Dir.mktmpdir('devboards-check-') do |copy|
-    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md catalog.json sources.json].each do |entry|
+    %w[boards carriers socs bootloaders interfaces docs schemas templates tools README.md CONTRIBUTING.md LICENSE catalog.json sources.json].each do |entry|
       FileUtils.cp_r(File.join(root, entry), copy)
     end
     file = File.join(copy, 'sources.json')

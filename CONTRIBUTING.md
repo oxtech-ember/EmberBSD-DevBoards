@@ -30,5 +30,5 @@ Link original schematics and datasheets. Obtain the required rights before copyi
 Store no credentials, private keys, device serial numbers or network addresses in shared profiles.
 Do not commit firmware binaries, full device images or unredacted personal logs.
 
-This repository has no implicit license grant for third-party material.
-Source links do not change the original material's license.
+The [BSD 2-Clause License](LICENSE) applies to the original content of this repository.
+It grants no rights to third-party material. Source links do not change the original material's license.
