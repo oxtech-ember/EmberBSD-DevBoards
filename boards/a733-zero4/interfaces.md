@@ -7,7 +7,7 @@
 | Bluetooth | Classic inquiry, service query, Secure Connections pairing and stored-key reconnect; BLE unsupported in the cited implementation |
 | CPU and temperature | Eight cores, five calibrated sensors and speed-grade 0x04 voltage/frequency operation |
 | PMIC and I2C | AXP8191 outputs read, two core supplies driven; always-on I2C works |
-| GPIO | Pinmux and outputs tested; pin interrupts absent |
+| GPIO | Pinmux, outputs and the active-low PL9 interrupt tested |
 | RTC and watchdog | RTC retained time across reboot; watchdog tested |
 | USB-C | High-speed storage read at 22 MB/s in one plug orientation. A Logitech `046d:c534` receiver used `ums` and `wsmouse`. The operator confirmed cursor movement. SuperSpeed remains untested. |
 | USB-A controllers | EHCI/OHCI attach; external devices not tested |
@@ -24,7 +24,10 @@ Their implementation owner is EmberBSD `aicwf`; firmware is not redistributed by
 The cited profile does not advertise 802.11ac or 802.11ax.
 Qualify Zero 4 radio and accelerator behavior with evidence for Zero 4; identify Zero 3W results as separate evidence.
 
-FUSB302 polls the Type-C connection and gates VBUS through PL8. SuperSpeed PHY lock alone does not prove USB3 traffic.
+The FUSB302 signals the USB-C data port on PL9. The VBUS switch uses PL8.
+The [interrupt test](evidence/typec-irq.json) covers two storage attachment
+and removal cycles. The I2C controller stayed idle with the port empty.
+SuperSpeed PHY lock alone does not prove USB3 traffic.
 The controller bus clock must remain 24 MHz for frame timing.
 The source reports no sustained-use acceptance.
 

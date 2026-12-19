@@ -1,0 +1,117 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-typec-irq",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, eight CPUs at 1800 and 1992 MHz, microSD, Ethernet, HDMI disconnected"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64 with idle return counter",
+      "revision": "a69943f105ef48474968cd50cd2c37f2843cb063",
+      "sha256": "3457cba06ee48631b042e49cbe2313c825c2eed1b87778f05a2132c27ec53f36",
+      "reference": null
+    },
+    {
+      "name": "EMBER64 with the same counter and GPIO interrupts",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "sha256": "11f0a33e64ab576479e5e2b35760fdddc71dbc5e176f0d3759ce95560ebc9b55",
+      "reference": null
+    },
+    {
+      "name": "EMBER64 without the counter",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "sha256": "f574bb4dbfb8ee55e16f64f72cc5db6401ebbed90c6574afc0c94c1b64878efb",
+      "reference": null
+    },
+    {
+      "name": "Same kernel sources before integration, without the counter",
+      "revision": null,
+      "sha256": "deca0fa346dd526e3e391f2086dbfdaa6864fd6fd2539870056b253ee3afad86",
+      "reference": null
+    },
+    {
+      "name": "Original graphics DTB",
+      "revision": "a69943f105ef48474968cd50cd2c37f2843cb063",
+      "sha256": "fae9031510493b7e401a0afea72c3f0c23ece7cdb63396fc98cf3ca6769a5ec8",
+      "reference": null
+    },
+    {
+      "name": "Graphics DTB with PL9",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "sha256": "d3cfe96759b31ce12c420753a436b666b36e36117c319795fac3a1d034db69e9",
+      "reference": null
+    },
+    {
+      "name": "PowerVR rogue_36.56.104.183_v1.fw",
+      "revision": null,
+      "sha256": "1db1c399c17401d1f79d46c880db81c724d748c784d4639433b076aba2f9c0d2",
+      "reference": null
+    }
+  ],
+  "scenario": "Boot the same EmberBSD 1.0 trial root before the update service. Use the graphics profile with PowerVR firmware and tickless idle. Leave the USB-C data port empty. After 15 s measure two 75 s windows per configuration on separate boots without SSH. Test hotplug on a separate boot. Compare the old and new DTBs for 15 s each on one uninstrumented kernel. The system source tree was identical before and after integration.",
+  "expected": "No periodic Type-C bus traffic while idle. The data port must detect connection, removal and reconnection.",
+  "observed": "Both GPIO windows had zero PL and Type-C I2C interrupts. The original windows had 71.90 and 47.95 I2C interrupts per second. On a separate boot the kernel detected USB storage twice and reported two removals. The PL counter advanced from zero to seven and stayed there for the final 36 s. PowerVR reached stage 17 in all four idle windows. The integrated kernel without the counter also had zero Type-C interrupts in 15 s.",
+  "duration_seconds": null,
+  "measurements": [
+    {"name": "poll-1-window", "value": 75.35, "unit": "s"},
+    {"name": "poll-1-gic", "value": 261.28, "unit": "IRQs/s"},
+    {"name": "poll-1-pl", "value": 0, "unit": "IRQs/s"},
+    {"name": "poll-1-type-c", "value": 71.9, "unit": "IRQs/s"},
+    {"name": "poll-1-ast", "value": 32.12, "unit": "IRQs/s"},
+    {"name": "poll-1-timer", "value": 125.07, "unit": "IRQs/s"},
+    {"name": "poll-1-idle-returns", "value": 183.27, "unit": "returns/s"},
+    {"name": "poll-1-big", "value": 65.43, "unit": "degC"},
+    {"name": "poll-1-little", "value": 66.73, "unit": "degC"},
+    {"name": "poll-1-gpu", "value": 65.43, "unit": "degC"},
+    {"name": "poll-2-window", "value": 75.32, "unit": "s"},
+    {"name": "poll-2-gic", "value": 319.41, "unit": "IRQs/s"},
+    {"name": "poll-2-pl", "value": 0, "unit": "IRQs/s"},
+    {"name": "poll-2-type-c", "value": 47.95, "unit": "IRQs/s"},
+    {"name": "poll-2-ast", "value": 94.2, "unit": "IRQs/s"},
+    {"name": "poll-2-timer", "value": 136.97, "unit": "IRQs/s"},
+    {"name": "poll-2-idle-returns", "value": 308.87, "unit": "returns/s"},
+    {"name": "poll-2-big", "value": 64.96, "unit": "degC"},
+    {"name": "poll-2-little", "value": 66.08, "unit": "degC"},
+    {"name": "poll-2-gpu", "value": 64.96, "unit": "degC"},
+    {"name": "gpio-1-window", "value": 75.22, "unit": "s"},
+    {"name": "gpio-1-gic", "value": 222.69, "unit": "IRQs/s"},
+    {"name": "gpio-1-pl", "value": 0, "unit": "IRQs/s"},
+    {"name": "gpio-1-type-c", "value": 0.0, "unit": "IRQs/s"},
+    {"name": "gpio-1-ast", "value": 50.89, "unit": "IRQs/s"},
+    {"name": "gpio-1-timer", "value": 130.31, "unit": "IRQs/s"},
+    {"name": "gpio-1-idle-returns", "value": 216.18, "unit": "returns/s"},
+    {"name": "gpio-1-big", "value": 65.37, "unit": "degC"},
+    {"name": "gpio-1-little", "value": 66.61, "unit": "degC"},
+    {"name": "gpio-1-gpu", "value": 65.61, "unit": "degC"},
+    {"name": "gpio-2-window", "value": 75.22, "unit": "s"},
+    {"name": "gpio-2-gic", "value": 237.26, "unit": "IRQs/s"},
+    {"name": "gpio-2-pl", "value": 0, "unit": "IRQs/s"},
+    {"name": "gpio-2-type-c", "value": 0.0, "unit": "IRQs/s"},
+    {"name": "gpio-2-ast", "value": 59.03, "unit": "IRQs/s"},
+    {"name": "gpio-2-timer", "value": 128.21, "unit": "IRQs/s"},
+    {"name": "gpio-2-idle-returns", "value": 230.18, "unit": "returns/s"},
+    {"name": "gpio-2-big", "value": 64.02, "unit": "degC"},
+    {"name": "gpio-2-little", "value": 65.19, "unit": "degC"},
+    {"name": "gpio-2-gpu", "value": 63.84, "unit": "degC"},
+    {"name": "hotplug-pl", "value": 7, "unit": "IRQs"},
+    {"name": "old-dtb-type-c", "value": 1080, "unit": "IRQs/15 s"},
+    {"name": "new-dtb-type-c", "value": 0, "unit": "IRQs/15 s"}
+  ],
+  "limits": [
+    "Use elapsed monotonic time and GIC counters from vmstat -i. Include IPIs once. IRQ 230 serves bank PL. IRQ 236 serves the I2C controller. Neither is a direct count of cable changes.",
+    "Count returns from the CPU idle hook across all eight CPUs with a temporary counter. Interrupts can reach a busy CPU. Variable scheduler IPIs and boot activity affect the total.",
+    "Use the median of the last seven samples at 5 s intervals per sensor and boot. Short windows do not establish thermal equilibrium. Ambient temperature and electrical power were not measured.",
+    "The test covers the Zero 4 host port. It excludes other boards, SuperSpeed qualification, direct VBUS measurement and persistent I2C failure."
+  ],
+  "source_refs": [
+    "os-zero4-typec-irq"
+  ]
+}

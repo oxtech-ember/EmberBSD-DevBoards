@@ -2306,6 +2306,14 @@
       "sha256": "fa657a47c5696dbb24d03717a59de5beae80a20df5448ca6098646d81ff88c86"
     },
     {
+      "id": "os-zero4-typec-irq",
+      "title": "EmberBSD A733 Type-C interrupt wiring and service limits",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/cc13911387bc6e4c3f23cee8805403e68a7fb198/sys/arch/arm/sunxi/docs/a733-boot-modes.md",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "reviewed_at": "2026-12-19",
+      "sha256": "2078cfa04e2451edb31d3c7001b6710572ffee269ec4d94048abac0b5a1a4211"
+    },
+    {
       "id": "os-zero4-idle-profiles",
       "title": "EmberBSD A733 boot profiles, PowerVR input and stock power key",
       "url": "https://github.com/oxtech-ember/EmberBSD/blob/a69943f105ef48474968cd50cd2c37f2843cb063/sys/arch/arm/sunxi/docs/a733-boot-modes.md",
