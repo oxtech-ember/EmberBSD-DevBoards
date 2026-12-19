@@ -10,4 +10,5 @@ to distinguish a boot failure from a USB or antenna problem. See [design transfe
 The [source evidence](evidence/sd-boot-inputs.json) covers the bootloader package and a Linux card image.
 A [factory reset trace](evidence/factory-reset-uart.json) identifies the installed SPL, SPI NAND boot and USB radio.
 A [cold boot from microSD](evidence/sd-multiuser.json) reached multi-user init and a local root login on UART0.
+The [two-slot update guide](update.md) covers the `earmv7hf` A/B image, the required Wi-Fi station kit and clock setup, with a [verified reboot](evidence/two-slot-reboot.json).
 The [radio checks](interfaces.md#usb-wi-fi-and-antenna-selection) distinguish USB command replies from Wi-Fi reception and network access.

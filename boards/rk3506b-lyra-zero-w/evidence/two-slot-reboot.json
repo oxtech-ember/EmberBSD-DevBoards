@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-two-slot-reboot",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, factory SPI NAND, microSD"
+  },
+  "inputs": [
+    {
+      "name": "Two-slot earmv7hf microSD image",
+      "revision": "lyra-earmv7hf-slots.img, OS EmberBSD:57ffc0b4d8de701de7c46e50ba016e7c5c685e14, profile earmv7hf generation 1",
+      "sha256": "d1bf478eeac70f26e2b05541421780ed40a9d356e3579c364d44483056b71bc2",
+      "reference": null
+    },
+    {
+      "name": "Installed /netbsd",
+      "revision": "GENERIC earmv7hf 11.99.11, EmberBSD:57ffc0b4d8de701de7c46e50ba016e7c5c685e14",
+      "sha256": "01ef2f50faadf720d0c0665d81b8307464ed30fda5f2e3e2d991dab628d6a4e7",
+      "reference": null
+    },
+    {
+      "name": "earmv7hf group update profile",
+      "revision": "ember/image/os-profiles/earmv7hf.json at ac67e5e4d5b79f651555cb27d800ebcbef410ee1, ABI netbsd-11.99.11",
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "Published current release",
+      "revision": "os-earmv7hf-57ffc0b4d8de701d-g1",
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "AIC8800DC U02 station kit g0a86431",
+      "revision": "six files in /libdata/firmware/aic8800dc",
+      "sha256": null,
+      "reference": null
+    }
+  ],
+  "scenario": "Write the two-slot image to microSD and boot slot A. Install the g0a86431 station kit. Enable ntpdate and ntpd, with dhcpcd -w and IPv4 NTP flags. Reboot with shutdown -r now over SSH, record UART0 at 1500000 baud, and check the board over Wi-Fi SSH without manual steps.",
+  "expected": "The board boots slot A, verifies the station kit, joins Wi-Fi, sets its clock from NTP automatically, and ember-update check succeeds.",
+  "observed": "The kernel listed dk0 EFI, dk1 netbsd-root, dk2 ember-root-b and dk3 uboot, and mounted /dev/dk1 as /. Before the kit was installed, dmesg reported uaicfw0: station files unavailable (error 2) and aicwf0 stayed passive receive only. With the kit, dmesg reported uaicfw0: station files verified: g0a86431. After the first reboot with only ntpdate=YES and ntpd=YES, ntpdate failed with Temporary failure in name resolution because dhcpcd ran in the background, and ntpd solicited only IPv6 pool servers; the clock was about 9.5 seconds behind. After dhcpcd_flags=-w and IPv4 flags -4, the next reboot came back unattended: UART0 showed Setting date via ntp. without error, ntpdate stepped the clock by +9.544937 seconds, and ntpd reached sync_ntp at stratum 3. aicwf0 was active at 192.168.70.147. ember-update check printed idle with exit status 0. ember-update status reported status idle, running_slot A, confirmed_slot A, last_error null. Slot markers were osgood A, osback A, osnext -. wdogctl listed swwdog0 and dwcwdt0.",
+  "duration_seconds": null,
+  "measurements": [],
+  "limits": [
+    "One board with an unknown PCB revision.",
+    "No signed OS generation update, slot switch or watchdog rollback was run on this board.",
+    "Retention of /libdata/firmware/aic8800dc across slot switches is inferred from the installer source, not observed.",
+    "ember-update status reported release_id graphics-office-aarch64-a9e8ffd49e64-d739437a3a2587e3eabb and available.os_generation null."
+  ],
+  "source_refs": [
+    "emberbsd-lyra-sd-console",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-armbian-uboot"
+  ]
+}
