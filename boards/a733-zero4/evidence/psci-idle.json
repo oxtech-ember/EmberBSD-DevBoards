@@ -1,0 +1,131 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-psci-idle",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, eight CPUs at 1800 and 1992 MHz, microSD, Ethernet, HDMI disconnected, UART attached"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64 with idle return counter and PSCI feature query",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "sha256": "ff9442db136d63489b7684fb337afee9b4169d83b36867ae401e8a019fb45b62",
+      "reference": null
+    },
+    {
+      "name": "Same kernel sources before integration with the idle return counter",
+      "revision": null,
+      "sha256": "237f8c318856cee0108141f3c24427e8df80370f47a8314169a915b79a8aba47",
+      "reference": null
+    },
+    {
+      "name": "EMBER64 without the counter",
+      "revision": "c69f9c68e865559a873c31029a729617407a639c",
+      "sha256": "bf1223696ddda8507e8cd1516a90b4311fff4167225bc6e994609542df1e8ef9",
+      "reference": null
+    },
+    {
+      "name": "Graphics DTB without CPU idle states",
+      "revision": "cc13911387bc6e4c3f23cee8805403e68a7fb198",
+      "sha256": "d3cfe96759b31ce12c420753a436b666b36e36117c319795fac3a1d034db69e9",
+      "reference": null
+    },
+    {
+      "name": "Graphics DTB with core power-down",
+      "revision": "c69f9c68e865559a873c31029a729617407a639c",
+      "sha256": "af47407162288d7183d22d57707ac638f9badda4c9c2e1cc81f29721a87df9e6",
+      "reference": null
+    },
+    {
+      "name": "Vendor BL31 v2.5, 7dddb263a-dirty",
+      "revision": null,
+      "sha256": "8af16b86ae8e2eff634a3ebca76a8cdf3c10b3540387573d46c3d785545b2632",
+      "reference": null
+    },
+    {
+      "name": "Vendor system control processor firmware",
+      "revision": null,
+      "sha256": "07e6b97628101963e7944e012948c4bdf721f914bad347acd7dfbde89db42749",
+      "reference": null
+    },
+    {
+      "name": "PowerVR rogue_36.56.104.183_v1.fw",
+      "revision": null,
+      "sha256": "1db1c399c17401d1f79d46c880db81c724d748c784d4639433b076aba2f9c0d2",
+      "reference": null
+    }
+  ],
+  "scenario": "Boot the same graphics root before the update service. Keep tickless idle, HZ=100 and fixed CPU targets. Alternate WFI and PSCI. Use the earlier kernel for WFI 1. Use the new kernel for the other three windows. Both WFI controls use the earlier DTB.",
+  "expected": "With the new DTB, each secondary CPU must resume through the physical entry. Keep CPU0 ticking. End all timed waits on the requested CPUs without early returns or loss of floating-point state.",
+  "observed": "PSCI 1.1 reported CPU_SUSPEND64 with original power state format. All seven secondary CPUs resumed. The old DTB retained WFI. The two PSCI windows recorded 1728 and 1813 warm resumes. Each PSCI window advanced the primary clock by 7523 ticks. PowerVR reached stage 17. The kernel without the temporary counter also passed the wake checks.",
+  "duration_seconds": null,
+  "measurements": [
+    {"name": "wfi-1-window", "value": 75.23, "unit": "s"},
+    {"name": "wfi-1-gic", "value": 197.27, "unit": "IRQs/s"},
+    {"name": "wfi-1-timer", "value": 127.2, "unit": "IRQs/s"},
+    {"name": "wfi-1-ast", "value": 28.54, "unit": "IRQs/s"},
+    {"name": "wfi-1-generic-ipi", "value": 7.19, "unit": "IRQs/s"},
+    {"name": "wfi-1-idle-returns", "value": 167.36, "unit": "returns/s"},
+    {"name": "wfi-1-attempts", "value": 0, "unit": "requests/s"},
+    {"name": "wfi-1-warm-resumes", "value": 0, "unit": "resumes/s"},
+    {"name": "wfi-1-big", "value": 63.54, "unit": "degC"},
+    {"name": "wfi-1-little", "value": 64.55, "unit": "degC"},
+    {"name": "wfi-1-gpu", "value": 63.37, "unit": "degC"},
+    {"name": "wfi-1-longest-12ms-wait", "value": 12.02, "unit": "ms"},
+    {"name": "psci-1-window", "value": 75.23, "unit": "s"},
+    {"name": "psci-1-gic", "value": 178.65, "unit": "IRQs/s"},
+    {"name": "psci-1-timer", "value": 114.78, "unit": "IRQs/s"},
+    {"name": "psci-1-ast", "value": 25.07, "unit": "IRQs/s"},
+    {"name": "psci-1-generic-ipi", "value": 9.88, "unit": "IRQs/s"},
+    {"name": "psci-1-idle-returns", "value": 152.87, "unit": "returns/s"},
+    {"name": "psci-1-attempts", "value": 23.12, "unit": "requests/s"},
+    {"name": "psci-1-warm-resumes", "value": 22.97, "unit": "resumes/s"},
+    {"name": "psci-1-big", "value": 61.57, "unit": "degC"},
+    {"name": "psci-1-little", "value": 62.5, "unit": "degC"},
+    {"name": "psci-1-gpu", "value": 62.37, "unit": "degC"},
+    {"name": "psci-1-longest-12ms-wait", "value": 12.06, "unit": "ms"},
+    {"name": "wfi-2-window", "value": 75.23, "unit": "s"},
+    {"name": "wfi-2-gic", "value": 205.5, "unit": "IRQs/s"},
+    {"name": "wfi-2-timer", "value": 128.67, "unit": "IRQs/s"},
+    {"name": "wfi-2-ast", "value": 45.33, "unit": "IRQs/s"},
+    {"name": "wfi-2-generic-ipi", "value": 4.6, "unit": "IRQs/s"},
+    {"name": "wfi-2-idle-returns", "value": 199.76, "unit": "returns/s"},
+    {"name": "wfi-2-attempts", "value": 0, "unit": "requests/s"},
+    {"name": "wfi-2-warm-resumes", "value": 0, "unit": "resumes/s"},
+    {"name": "wfi-2-big", "value": 63.13, "unit": "degC"},
+    {"name": "wfi-2-little", "value": 63.78, "unit": "degC"},
+    {"name": "wfi-2-gpu", "value": 63.19, "unit": "degC"},
+    {"name": "wfi-2-longest-12ms-wait", "value": 12.02, "unit": "ms"},
+    {"name": "psci-2-window", "value": 75.23, "unit": "s"},
+    {"name": "psci-2-gic", "value": 182.4, "unit": "IRQs/s"},
+    {"name": "psci-2-timer", "value": 126.37, "unit": "IRQs/s"},
+    {"name": "psci-2-ast", "value": 19.42, "unit": "IRQs/s"},
+    {"name": "psci-2-generic-ipi", "value": 12.95, "unit": "IRQs/s"},
+    {"name": "psci-2-idle-returns", "value": 157.97, "unit": "returns/s"},
+    {"name": "psci-2-attempts", "value": 24.33, "unit": "requests/s"},
+    {"name": "psci-2-warm-resumes", "value": 24.1, "unit": "resumes/s"},
+    {"name": "psci-2-big", "value": 60.82, "unit": "degC"},
+    {"name": "psci-2-little", "value": 61.75, "unit": "degC"},
+    {"name": "psci-2-gpu", "value": 61.81, "unit": "degC"},
+    {"name": "psci-2-longest-12ms-wait", "value": 12.06, "unit": "ms"},
+    {"name": "plain-kernel-longest-12ms-wait", "value": 12.06, "unit": "ms"}
+  ],
+  "limits": [
+    "Read vmstat -i before and after each idle window. Sum GIC interrupts once, including IPIs. IRQ 27 is the local timer. IRQ 5 includes clock requests and other work.",
+    "Count returns from the idle hook across eight CPUs. This includes interrupted entries. A warm resume only counts a return through the PSCI entry point. Firmware does not report residency.",
+    "Take sensor readings every 5 s. Report the median of the final seven readings per boot. Short windows cannot establish thermal equilibrium or electrical power. Ambient temperature was not logged.",
+    "After each window, run 32 waits of 12 ms on each secondary CPU in turn. Include a floating-point check across waits. These checks do not measure pure hardware wake latency.",
+    "Before the fix, the SGI and PPI priority words for interrupts 0 to 3 and 24 to 27 changed from 0x90a080a0 and 0x90f0f0f0 to zero. The tested kernel restores them before enabling IRQs. Use the matching DTB and firmware.",
+    "This covers core idle on one Zero 4. It excludes cluster sleep, system suspend, monitor output, Wi-Fi, and other boards."
+  ],
+  "source_refs": [
+    "os-zero4-psci-idle"
+  ]
+}

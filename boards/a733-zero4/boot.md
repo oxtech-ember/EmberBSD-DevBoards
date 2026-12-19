@@ -11,6 +11,10 @@ For a wired key, follow the [board tree contract](https://github.com/oxtech-embe
 The pads were not exercised.
 Power-off uses PSCI. Exact connector and recovery-control wiring remain unspecified.
 
+Use a matching [kernel and DTB](https://github.com/oxtech-ember/EmberBSD/blob/c69f9c68e865559a873c31029a729617407a639c/sys/arch/arm/sunxi/docs/a733-boot-modes.md) for PSCI idle.
+The tested firmware supports core power-down on CPU1 through CPU7 with an interprocessor wake signal.
+CPU0 keeps the timer running. The [idle test](evidence/psci-idle.json) excludes cluster and system suspend.
+
 ## Zero 4 kernel selection
 
 The Zero 4 uses the universal AArch64 kernel `EMBER64`, the same kernel as
