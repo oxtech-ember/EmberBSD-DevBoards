@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-signed-update-a-to-b",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, factory SPI NAND, microSD"
+  },
+  "inputs": [
+    {
+      "name": "Installed two-slot earmv7hf microSD, slot A",
+      "revision": "profile earmv7hf generation 1, EmberBSD:57ffc0b4d8de701de7c46e50ba016e7c5c685e14",
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "Signed current release",
+      "revision": "os-earmv7hf-4266d4c8fab8a98d-g3, OS commit 4266d4c8fab8a98dbd224415a045c2dade6d4afa, boot set os-boot-earmv7hf-generic-4266d4c8fab8a98d-g3",
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "Clean boot set archive",
+      "revision": "boot-GENERIC-earmv7hf-4266d4c8fab8a98d-g3.tar.xz, USTAR without macOS extended attributes",
+      "sha256": "c6ab8a958b155391ea44f3229998a5cef86ce0bc56dd8852e04a058d06b03531",
+      "reference": null
+    },
+    {
+      "name": "AIC8800DC U02 station kit g0a86431",
+      "revision": "six files in /libdata/firmware/aic8800dc",
+      "sha256": null,
+      "reference": null
+    }
+  ],
+  "scenario": "From confirmed slot A on generation 1, run ember-update apply against the signed current channel, reboot into the staged trial slot B, and check the automatic health check and confirmation over Wi-Fi SSH.",
+  "expected": "The inactive slot B receives generation 3, the board boots slot B, passes /etc/ember-os-health and confirms slot B, keeping Wi-Fi station files, NTP settings and SSH host keys.",
+  "observed": "An earlier attempt with generation 2 failed: ember-update recorded installation into the inactive slot failed, because the boot archive built on macOS carried com.apple.provenance extended attributes that the NetBSD tar could not restore. The board stayed on confirmed slot A. Generation 3 was republished with a clean USTAR boot archive. ember-update apply then staged slot B (osnext.dat B). After reboot the kernel mounted /dev/dk2 as /. /var/db/ember-update/os-release.json reported generation 3 of commit 4266d4c8fab8a98dbd224415a045c2dade6d4afa, and kern.buildinfo was EmberBSD:4266d4c8fab8a98dbd224415a045c2dade6d4afa. The health check passed and ember-update recorded confirmed B at 19:17 MSK. The markers were osgood.dat B, osback.dat B and osnext.dat -. dmesg reported uaicfw0: station files verified: g0a86431, aicwf0 was active at 192.168.70.147, ntpdate and ntpd were enabled and running, the SSH host keys kept their 07:15 timestamps, and hw.cnmagic was +++++.",
+  "duration_seconds": null,
+  "measurements": [],
+  "limits": [
+    "One board with an unknown PCB revision.",
+    "Generation 2 failed because of macOS extended attributes in the boot archive; the packaging on macOS must avoid them.",
+    "The generation 3 release names the boot set with the -g3 suffix; base, etc and comp sets are shared with the same OS commit."
+  ],
+  "source_refs": [
+    "emberbsd-lyra-sd-console",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-armbian-uboot"
+  ]
+}

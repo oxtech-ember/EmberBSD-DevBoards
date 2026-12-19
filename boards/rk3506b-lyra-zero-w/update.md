@@ -37,7 +37,7 @@ Normal Wi-Fi station mode needs the six-file AIC8800DC U02 factory kit `g0a86431
 
 The base set does not ship these files. Without them, `dmesg` reports `uaicfw0: station files unavailable (error 2)` and `aicwf0` stays in passive receive only, so the board has no network and cannot check for updates.
 Put the kit in the private site overlay so that it is installed with the image.
-The slot installer copies the running root from a snapshot into the inactive slot and extracts the new base set with `--exclude ./libdata/firmware`, so locally installed station files stay in place across slot switches. This follows from the installer source; a slot switch on this board has not been run yet.
+The slot installer copies the running root from a snapshot into the inactive slot and extracts the new base set with `--exclude ./libdata/firmware`, so locally installed station files stay in place across slot switches. The live slot switches below kept the `g0a86431` kit.
 
 ### Clock
 
@@ -72,5 +72,32 @@ UART0 showed the factory SPL, Armbian U-Boot, `station files verified: g0a86431`
 `ember-update check` printed `idle` and exited 0. `ember-update status` reported `status: idle`, `running_slot: A`, `confirmed_slot: A` and `last_error: null`. The slot markers were `osgood.dat` A, `osback.dat` A and `osnext.dat` `-`.
 `wdogctl` listed `dwcwdt0`.
 
-A signed OS generation update and a slot switch with rollback have not been run on this board yet.
 See the [reboot evidence](evidence/two-slot-reboot.json).
+
+### Signed update from slot A to slot B
+
+A first signed update to generation 2 failed with `installation into the inactive slot failed`, and the board stayed on confirmed slot A.
+The boot archive of that release was built on macOS and carried `com.apple.provenance` extended attributes, which the NetBSD `tar` on the board could not restore.
+Generation 3 `os-earmv7hf-4266d4c8fab8a98d-g3` (OS commit `4266d4c8fab8a98dbd224415a045c2dade6d4afa`) was republished with a clean USTAR boot archive.
+
+`ember-update apply` then installed generation 3 into the inactive slot B and set `osnext.dat` to B.
+After the reboot the board mounted `/dev/dk2` as `/` and ran generation 3.
+It passed `/etc/ember-os-health`, and `ember-update` recorded `confirmed` B at 19:17 MSK.
+The markers were `osgood.dat` B, `osback.dat` B and `osnext.dat` `-`.
+The `g0a86431` station files, the NTP settings, the SSH host keys and `hw.cnmagic=+++++` were kept.
+See the [A to B update evidence](evidence/signed-update-a-to-b.json).
+
+### Watchdog rollback from trial slot A
+
+`ember-update apply` installed generation 4 `os-earmv7hf-4266d4c8fab8a98d-g4` into the inactive slot A and recorded `prepared` A at 19:31 MSK.
+For the test, `sleep 300` was added at the top of `/etc/rc.d/wpa_supplicant` in slot A only, so the trial boot stalled before networking and confirmation.
+After the reboot the kernel message buffer shows a boot with `root on dk1` that ended without a clean shutdown, followed by a boot with `root on dk2`.
+Slot B shut down at 19:31:52 MSK, and `ember-update` recorded `rolled-back` A at 19:35:04 MSK.
+
+The board came back on slot B with generation 3.
+`ember-update status` reported `status: idle`, `running_slot: B`, `confirmed_slot: B` and `last_error: null`.
+The markers were `osgood.dat` B, `osback.dat` B and `osnext.dat` `-`.
+The failed attempt records slot A, generation 4, phase `failed`, and generation 4 is marked bad.
+After the watchdog reset the clock was about 147 seconds behind, and `ntpdate` stepped it by +146.77 seconds.
+Wi-Fi with the `g0a86431` kit, `ntpd`, SSH, the SSH host keys, `hw.cnmagic=+++++` and `dwcwdt0` were healthy.
+See the [watchdog rollback evidence](evidence/dwcwdt0-watchdog-rollback.json).

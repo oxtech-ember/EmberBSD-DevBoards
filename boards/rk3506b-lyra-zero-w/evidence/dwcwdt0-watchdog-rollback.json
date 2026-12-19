@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "lyra-zero-w-dwcwdt0-watchdog-rollback",
+  "target_id": "rk3506b-lyra-zero-w",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Luckfox Lyra Zero W, RK3506B, factory SPI NAND, microSD"
+  },
+  "inputs": [
+    {
+      "name": "Confirmed running slot B",
+      "revision": "profile earmv7hf generation 3, EmberBSD:4266d4c8fab8a98dbd224415a045c2dade6d4afa",
+      "sha256": null,
+      "reference": null
+    },
+    {
+      "name": "Signed current release staged into slot A",
+      "revision": "os-earmv7hf-4266d4c8fab8a98d-g4, OS commit 4266d4c8fab8a98dbd224415a045c2dade6d4afa, os-update descriptor",
+      "sha256": "b1252fe6ed4352bd7b075ca007d88d1fe06dd91b729c00d9d7e9f15f40f87b2f",
+      "reference": null
+    },
+    {
+      "name": "Local startup stall in slot A",
+      "revision": "sleep 300 inserted at the top of /etc/rc.d/wpa_supplicant on /dev/dk1 only",
+      "sha256": null,
+      "reference": null
+    }
+  ],
+  "scenario": "On confirmed slot B, run ember-update apply to stage generation 4 into inactive slot A. Insert sleep 300 into slot A /etc/rc.d/wpa_supplicant so the trial boot stalls before networking and health confirmation. Reboot into trial slot A and wait for the DesignWare watchdog dwcwdt0 to reset the board.",
+  "expected": "Slot A boots but never confirms. dwcwdt0 resets the board, U-Boot returns to confirmed slot B, and ember-update records rolled-back A.",
+  "observed": "ember-update recorded prepared A at 19:31:28 MSK with osnext.dat A and osplan.dat A fa2a943c6d3a0510a2c40ff6b5644f45cd522e78f44054ff58564ac0b6d7d63b. Slot B shut down cleanly at 19:31:52 MSK. The preserved kernel message buffer shows the next boot with root on dk1, which ends early without a clean shutdown, followed by a boot with root on dk2. Slot A /var/log/messages, read through a read-only mount of /dev/dk1, has no entries from the trial boot. After the reset the board answered SSH on slot B. It mounted /dev/dk2 as /, ran generation 3, and the markers were osgood.dat B, osback.dat B and osnext.dat -. ember-update status reported status idle, running_slot B, confirmed_slot B, last_error null and reboot_required false, and recorded rolled-back A at 19:35:04 MSK. attempt.json held slot A, os_generation 4, phase failed, and os-bad.json held generation 4. After the watchdog reset the clock was about 147 seconds behind and ntpdate stepped it by +146.77 seconds. aicwf0 was active at 192.168.70.147 with station files verified: g0a86431, ntpd and sshd were running, SSH host keys were unchanged, hw.cnmagic was +++++, and wdogctl listed dwcwdt0 with a 15 second period.",
+  "duration_seconds": 216,
+  "measurements": [],
+  "limits": [
+    "One board with an unknown PCB revision.",
+    "The duration is from prepared A at 19:31:28 MSK to rolled-back A at 19:35:04 MSK and includes staging checks and the reboot.",
+    "UART0 was not recorded during this trial; the reset is inferred from the preserved kernel message buffer, the missing clean shutdown of slot A and the clock jump.",
+    "The local sleep 300 stall remains in slot A /etc/rc.d/wpa_supplicant; the next ember-update apply rebuilds slot A.",
+    "Generation 4 is marked bad, so the board does not retry it automatically."
+  ],
+  "source_refs": [
+    "emberbsd-lyra-sd-console",
+    "emberbsd-aic8800dc-u02-station",
+    "lyra-armbian-uboot"
+  ]
+}
