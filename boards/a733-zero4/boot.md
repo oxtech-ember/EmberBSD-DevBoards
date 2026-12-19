@@ -6,7 +6,9 @@ Eight cores and serial console are recorded. Card signalling uses 1.8 V SDR104 a
 The recorded sequential read rate is 59 MB/s; no tuning was performed and sample delay stayed zero.
 A reboot from that state worked. Preserve the exact memory and board firmware inputs.
 The related Zero 3W uses a board-specific tree with Ethernet disabled; do not exchange their descriptions blindly.
-No physical power button is populated in the source record; the PMIC power-key pads were not exercised.
+The stock board has pads for an optional power key. Its tree skips key polling and keeps the PMIC regulators.
+For a wired key, follow the [board tree contract](https://github.com/oxtech-ember/EmberBSD/blob/a69943f105ef48474968cd50cd2c37f2843cb063/sys/arch/arm/sunxi/docs/a733-boot-modes.md).
+The pads were not exercised.
 Power-off uses PSCI. Exact connector and recovery-control wiring remain unspecified.
 
 ## Zero 4 kernel selection
@@ -16,12 +18,16 @@ the Zero 3W and the other AArch64 boards. Build it with
 `sh ember/build-kernel.sh /absolute/output EMBER64`.
 
 For a Zero 4 update, use a verified signed A733 group release.
+Check the PowerVR files on the current root before a graphics update.
+The installer preserves installed firmware. It does not supply missing files.
+The default SSH and route checks do not verify GPU startup.
 The boot script selects the Zero 4 graphics tree
 `sun60i-a733-orangepi-zero4-graphics.dtb` in graphics mode.
 
-For a fresh microSD, follow the [Zero 4 image procedure](https://github.com/oxtech-ember/EmberBSD/blob/12cff61f4dcc04dfe04c3ce7c435801e78d7f848/distrib/utils/embedded/README.a733.md#orange-pi-zero-4-image).
+For a fresh microSD, follow the [Zero 4 image procedure](https://github.com/oxtech-ember/EmberBSD/blob/db166c917a1d369bfa38fc1c0539f2b9f30aa940/distrib/utils/embedded/README.a733.md#orange-pi-zero-4-image).
 Select `mkimage -h orangepi-zero4` and pass the `EMBER64` kernel output directory
-with `-K`. Supply the verified vendor boot0 and boot-package for this board.
+with `-K`. Use `-c` for the root overlay with the PowerVR firmware and license.
+The kernel needs the firmware at root mount. Supply the verified vendor boot0 and boot-package for this board.
 The generated `boot.scr` selects the named Zero 4 graphics DTB by default.
 It uses the shared board check and existing FAT/FFS layout.
 This graphics profile enables HDMI and on-demand NPU preparation.

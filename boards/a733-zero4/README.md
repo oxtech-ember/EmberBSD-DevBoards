@@ -14,6 +14,9 @@ The `normal` loader mode leaves the NPU disabled.
 A [physical Plasma test](evidence/plasma-hdmi.json) verified HDMI output and USB-C pointer input.
 A [KMS and GPU interrupt comparison](evidence/kms-gpu-irq.json) measured 2000 native flips and two Qt scenes.
 One buffered run presented a new buffer at every 60 Hz refresh. The Qt clients reported about 30 swaps/s.
+The [idle comparison](evidence/idle-profiles.json) covers both boot profiles with HDMI disconnected.
+While waiting for a display, the graphics profile keeps 64 MiB for KMS.
+Use `normal` for applications that need no display, GPU rendering or NPU service.
 The board revision is unknown.
 
 Source for the original platform baseline: `os-zero4-reference` in [sources.json](../../sources.json).

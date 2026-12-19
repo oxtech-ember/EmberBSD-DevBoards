@@ -5,7 +5,7 @@
   "vendor_model": "Orange Pi Zero 4",
   "soc": "allwinner-a733",
   "board_revision": null,
-  "reviewed_at": "2026-11-26",
+  "reviewed_at": "2026-12-19",
   "carrier_ids": [],
   "documents": {
     "overview": "boards/a733-zero4/README.md",
@@ -17,6 +17,7 @@
     "os-zero4-reference",
     "os-zero4-aarch64-release",
     "os-zero4-graphics-mode",
+    "os-zero4-idle-profiles",
     "os-zero4-hz1000-profile",
     "os-zero4-sd-profile",
     "os-zero4-pvr-render-check",
