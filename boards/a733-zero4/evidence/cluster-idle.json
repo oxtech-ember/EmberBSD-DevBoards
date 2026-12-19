@@ -1,0 +1,164 @@
+{
+  "format_version": 1,
+  "kind": "evidence",
+  "id": "a733-zero4-cluster-idle",
+  "target_id": "a733-zero4",
+  "recorded_at": "2026-12-19",
+  "layer": "physical",
+  "result": "pass",
+  "hardware": {
+    "revision": null,
+    "carrier_id": null,
+    "carrier_revision": null,
+    "variant": "Orange Pi Zero 4, Allwinner A733, eight CPUs, microSD, Ethernet, HDMI disconnected, UART attached"
+  },
+  "inputs": [
+    {
+      "name": "EMBER64 with temporary idle return counts for the six comparisons",
+      "revision": null,
+      "sha256": "27a38e2bd823e6c3758ef44e38fe67b9dd8277ac530029d14eac2a65a93fda04",
+      "reference": null
+    },
+    {
+      "name": "EMBER64 with overlap counters and the CPU0 local timer masked on suspend",
+      "revision": null,
+      "sha256": "ebb16d1eb3ab443dc9e4fca11707d4b6a900c10c97ca3fbf2e4112a197916264",
+      "reference": null
+    },
+    {
+      "name": "Static powerd for the frequency comparisons",
+      "revision": null,
+      "sha256": "fee6d7dbc243ce213cdf646bddaf484120998462440667fbdf9632f3522fac64",
+      "reference": null
+    },
+    {
+      "name": "EMBER64 without test instrumentation",
+      "revision": "ac2adb51b5a1d124170cb5b8f283905f601c3cac",
+      "sha256": "9bb60b1b098e92985d6e8edcfb3c18326dcfd5ed20ae93b55ec2642d7286cdcc",
+      "reference": null
+    },
+    {
+      "name": "Installed powerd for the rc.d test",
+      "revision": "ac2adb51b5a1d124170cb5b8f283905f601c3cac",
+      "sha256": "32d6c293a9c9e72387b5fadb8231958bc2131cac011ce1bbd961424646a1b59e",
+      "reference": null
+    },
+    {
+      "name": "Graphics DTB with cluster idle and timer 0",
+      "revision": "ac2adb51b5a1d124170cb5b8f283905f601c3cac",
+      "sha256": "4f2345f772a08fec50494f14eb93a2f1e7e1c6d0a4661a3db9cc0fa30b5be5a0",
+      "reference": null
+    },
+    {
+      "name": "Graphics DTB with core power-down",
+      "revision": "c69f9c68e865559a873c31029a729617407a639c",
+      "sha256": "af47407162288d7183d22d57707ac638f9badda4c9c2e1cc81f29721a87df9e6",
+      "reference": null
+    },
+    {
+      "name": "Vendor BL31 v2.5, 7dddb263a-dirty",
+      "revision": null,
+      "sha256": "8af16b86ae8e2eff634a3ebca76a8cdf3c10b3540387573d46c3d785545b2632",
+      "reference": null
+    },
+    {
+      "name": "Vendor system control processor firmware",
+      "revision": null,
+      "sha256": "07e6b97628101963e7944e012948c4bdf721f914bad347acd7dfbde89db42749",
+      "reference": null
+    },
+    {
+      "name": "PowerVR rogue_36.56.104.183_v1.fw",
+      "revision": null,
+      "sha256": "1db1c399c17401d1f79d46c880db81c724d748c784d4639433b076aba2f9c0d2",
+      "reference": null
+    }
+  ],
+  "scenario": "Use one graphics root at 100 Hz before the update service starts. Keep tickless idle. Alternate the core and cluster DTBs with the same instrumented kernel. Run core, cluster, cluster with powerd, core with powerd, cluster, core. Fixed targets are 1800 and 1992 MHz. Check the final kernel and service in a separate boot.",
+  "expected": "Wake on timer 0 without the CPU0 local timer. Keep time and complete 32 waits of 12 ms on each CPU. Raise only the busy frequency domain. Restore both targets on service stop.",
+  "observed": "The independent timer ran at 6 MHz on IRQ 121. CPU0 resumed with all seven secondary requests outstanding. The firmware did not report cluster residency. No wait returned early. Cluster requests showed no thermal benefit. Both domains idled at 408 MHz. CPU2 load raised only the A55 domain to 1800 MHz. CPU7 load raised only the A76 domain to 1992 MHz. Both returned to 408 MHz. The service restored the original targets on stop. The final kernel started with cluster requests off. After live enable, CPU0 resumed 3828 times. The count stayed fixed for 3 s after disable. Moving IRQ 121 to CPU1 delivered 401 interrupts there. Both wake tests passed. The rc.d service started during boot. After CPU2 load, the A55 domain was still at 1800 MHz at the 2 s check. It returned to 408 MHz before the CPU7 test.",
+  "duration_seconds": null,
+  "measurements": [
+    {"name": "core-1-window", "value": 75.355, "unit": "s"},
+    {"name": "core-1-big", "value": 60.202, "unit": "degC"},
+    {"name": "core-1-little", "value": 61.318, "unit": "degC"},
+    {"name": "core-1-gpu", "value": 61.07, "unit": "degC"},
+    {"name": "core-1-gic", "value": 227.855, "unit": "IRQs/s"},
+    {"name": "core-1-timer", "value": 126.296, "unit": "IRQs/s"},
+    {"name": "core-1-idle-returns", "value": 184.208, "unit": "returns/s"},
+    {"name": "core-1-cpu0-resumes", "value": 0.0, "unit": "resumes/s"},
+    {"name": "core-1-timer0-expiries", "value": 0.0, "unit": "expiries/s"},
+    {"name": "core-1-longest-12ms-wait", "value": 12.06, "unit": "ms"},
+    {"name": "cluster-1-window", "value": 75.357, "unit": "s"},
+    {"name": "cluster-1-big", "value": 61.132, "unit": "degC"},
+    {"name": "cluster-1-little", "value": 62.558, "unit": "degC"},
+    {"name": "cluster-1-gpu", "value": 61.938, "unit": "degC"},
+    {"name": "cluster-1-gic", "value": 265.285, "unit": "IRQs/s"},
+    {"name": "cluster-1-timer", "value": 131.985, "unit": "IRQs/s"},
+    {"name": "cluster-1-idle-returns", "value": 242.938, "unit": "returns/s"},
+    {"name": "cluster-1-cpu0-resumes", "value": 138.727, "unit": "resumes/s"},
+    {"name": "cluster-1-timer0-expiries", "value": 96.315, "unit": "expiries/s"},
+    {"name": "cluster-1-longest-12ms-wait", "value": 12.141, "unit": "ms"},
+    {"name": "cluster-auto-window", "value": 76.057, "unit": "s"},
+    {"name": "cluster-auto-big", "value": 60.326, "unit": "degC"},
+    {"name": "cluster-auto-little", "value": 61.504, "unit": "degC"},
+    {"name": "cluster-auto-gpu", "value": 61.318, "unit": "degC"},
+    {"name": "cluster-auto-gic", "value": 231.315, "unit": "IRQs/s"},
+    {"name": "cluster-auto-timer", "value": 132.494, "unit": "IRQs/s"},
+    {"name": "cluster-auto-idle-returns", "value": 192.16, "unit": "returns/s"},
+    {"name": "cluster-auto-cpu0-resumes", "value": 117.255, "unit": "resumes/s"},
+    {"name": "cluster-auto-timer0-expiries", "value": 94.18, "unit": "expiries/s"},
+    {"name": "cluster-auto-longest-12ms-wait", "value": 12.218, "unit": "ms"},
+    {"name": "core-auto-window", "value": 76.113, "unit": "s"},
+    {"name": "core-auto-big", "value": 59.272, "unit": "degC"},
+    {"name": "core-auto-little", "value": 60.016, "unit": "degC"},
+    {"name": "core-auto-gpu", "value": 59.892, "unit": "degC"},
+    {"name": "core-auto-gic", "value": 258.996, "unit": "IRQs/s"},
+    {"name": "core-auto-timer", "value": 145.875, "unit": "IRQs/s"},
+    {"name": "core-auto-idle-returns", "value": 208.006, "unit": "returns/s"},
+    {"name": "core-auto-cpu0-resumes", "value": 0.0, "unit": "resumes/s"},
+    {"name": "core-auto-timer0-expiries", "value": 0.0, "unit": "expiries/s"},
+    {"name": "core-auto-longest-12ms-wait", "value": 12.131, "unit": "ms"},
+    {"name": "cluster-2-window", "value": 75.359, "unit": "s"},
+    {"name": "cluster-2-big", "value": 60.326, "unit": "degC"},
+    {"name": "cluster-2-little", "value": 61.752, "unit": "degC"},
+    {"name": "cluster-2-gpu", "value": 60.946, "unit": "degC"},
+    {"name": "cluster-2-gic", "value": 232.698, "unit": "IRQs/s"},
+    {"name": "cluster-2-timer", "value": 128.186, "unit": "IRQs/s"},
+    {"name": "cluster-2-idle-returns", "value": 210.047, "unit": "returns/s"},
+    {"name": "cluster-2-cpu0-resumes", "value": 120.649, "unit": "resumes/s"},
+    {"name": "cluster-2-timer0-expiries", "value": 96.219, "unit": "expiries/s"},
+    {"name": "cluster-2-longest-12ms-wait", "value": 12.142, "unit": "ms"},
+    {"name": "core-2-window", "value": 75.355, "unit": "s"},
+    {"name": "core-2-big", "value": 59.458, "unit": "degC"},
+    {"name": "core-2-little", "value": 60.45, "unit": "degC"},
+    {"name": "core-2-gpu", "value": 60.45, "unit": "degC"},
+    {"name": "core-2-gic", "value": 240.129, "unit": "IRQs/s"},
+    {"name": "core-2-timer", "value": 133.7, "unit": "IRQs/s"},
+    {"name": "core-2-idle-returns", "value": 193.961, "unit": "returns/s"},
+    {"name": "core-2-cpu0-resumes", "value": 0.0, "unit": "resumes/s"},
+    {"name": "core-2-timer0-expiries", "value": 0.0, "unit": "expiries/s"},
+    {"name": "core-2-longest-12ms-wait", "value": 12.057, "unit": "ms"},
+    {"name": "masked-window", "value": 25.098, "unit": "s"},
+    {"name": "masked-cpu0-requests", "value": 4717, "unit": "requests"},
+    {"name": "masked-cpu0-resumes", "value": 4656, "unit": "resumes"},
+    {"name": "masked-timer0-expiries", "value": 2311, "unit": "expiries"},
+    {"name": "masked-overlapping-resumes", "value": 1484, "unit": "resumes"},
+    {"name": "masked-hardclock", "value": 2510, "unit": "ticks"},
+    {"name": "final-waits-1-longest", "value": 12.215, "unit": "ms"},
+    {"name": "final-waits-2-longest", "value": 12.26, "unit": "ms"}
+  ],
+  "limits": [
+    "Use the same pre-integration kernel with an idle hook counter for all six windows. DTBs select core or cluster requests. The separate probe masks the CPU0 virtual timer during suspend.",
+    "The overlap count requires a CPU0 warm return after at least 1 ms. All seven other level 1 requests had to span that interval. PSCI STAT_COUNT and NODE_HW_STATE were unavailable.",
+    "Count GIC interrupts from vmstat -i once, including IPIs. IRQ 27 is the local timer. Timer 0 can wake CPU0 before dispatch. The kernel clears its status on return.",
+    "Count idle hook returns across eight CPUs, including interrupted entries. Do not infer physical power cycles from these counts. Network and interprocessor interrupt rates varied.",
+    "Sample sensors every 5 s. Use the median of the last seven readings. Big is A76 and little is A55. Each automatic mode had one window. Ambient temperature and input power were not measured.",
+    "Check floating-point state after each timed wait. The elapsed time includes scheduling. Run the CPU2 and CPU7 loads after the idle windows.",
+    "The final boot used a kernel without temporary counters and the standard powerd service. This test excludes system suspend and other boards."
+  ],
+  "source_refs": [
+    "os-zero4-cluster-idle",
+    "os-powerd-frequency"
+  ]
+}

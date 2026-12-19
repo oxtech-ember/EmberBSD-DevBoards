@@ -11,9 +11,11 @@ For a wired key, follow the [board tree contract](https://github.com/oxtech-embe
 The pads were not exercised.
 Power-off uses PSCI. Exact connector and recovery-control wiring remain unspecified.
 
-Use a matching [kernel and DTB](https://github.com/oxtech-ember/EmberBSD/blob/c69f9c68e865559a873c31029a729617407a639c/sys/arch/arm/sunxi/docs/a733-boot-modes.md) for PSCI idle.
-The tested firmware supports core power-down on CPU1 through CPU7 with an interprocessor wake signal.
-CPU0 keeps the timer running. The [idle test](evidence/psci-idle.json) excludes cluster and system suspend.
+Use a matching [kernel and DTB](https://github.com/oxtech-ember/EmberBSD/blob/ac2adb51b5a1d124170cb5b8f283905f601c3cac/sys/arch/arm/sunxi/docs/a733-boot-modes.md) for PSCI idle.
+CPU0 covers the [core idle](evidence/psci-idle.json) deadlines of CPU1 through CPU7.
+Timer 0 can wake CPU0 during a cluster request. Leave cluster idle off for this firmware.
+The [idle comparison](evidence/cluster-idle.json) found no cooling benefit at 100 Hz.
+The Zero 4 image enables [load-based frequency control](https://github.com/oxtech-ember/EmberBSD/blob/ac2adb51b5a1d124170cb5b8f283905f601c3cac/distrib/utils/embedded/README.a733.md) for the two CPU domains.
 
 ## Zero 4 kernel selection
 

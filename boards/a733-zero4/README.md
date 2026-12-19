@@ -16,6 +16,7 @@ A [KMS and GPU interrupt comparison](evidence/kms-gpu-irq.json) measured 2000 na
 One buffered run presented a new buffer at every 60 Hz refresh. The Qt clients reported about 30 swaps/s.
 The [idle comparison](evidence/idle-profiles.json) covers both boot profiles with HDMI disconnected.
 The [CPU idle test](evidence/psci-idle.json) compares WFI and PSCI core power-down on the graphics profile.
+The [cluster idle test](evidence/cluster-idle.json) separates wake timer behavior from load-based frequency control.
 The [USB-C test](evidence/typec-irq.json) compares polling and PL9 interrupts with the same idle graphics profile.
 While waiting for a display, the graphics profile keeps 64 MiB for KMS.
 Use `normal` for applications that need no display, GPU rendering or NPU service.

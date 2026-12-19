@@ -2314,6 +2314,22 @@
       "sha256": "0d4609dab9d0cebc018947b507a138c8057e3886423fb426aad324ee38c403bc"
     },
     {
+      "id": "os-zero4-cluster-idle",
+      "title": "EmberBSD Zero 4 wake timer and PSCI cluster idle contract",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/ac2adb51b5a1d124170cb5b8f283905f601c3cac/sys/arch/arm/sunxi/docs/a733-boot-modes.md",
+      "revision": "ac2adb51b5a1d124170cb5b8f283905f601c3cac",
+      "reviewed_at": "2026-12-19",
+      "sha256": "d607fca11c2f8052e11a970ef8c0d4e5cc10972f0d3917191ab2963417f31ff8"
+    },
+    {
+      "id": "os-powerd-frequency",
+      "title": "EmberBSD powerd frequency policy",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/ac2adb51b5a1d124170cb5b8f283905f601c3cac/usr.sbin/powerd/powerd.8",
+      "revision": "ac2adb51b5a1d124170cb5b8f283905f601c3cac",
+      "reviewed_at": "2026-12-19",
+      "sha256": "fd4cb3922ff5dd262f1a1364f1b25eb1e6afd5dc7f7db7bca2ddecbe0d4baf53"
+    },
+    {
       "id": "os-zero4-typec-irq",
       "title": "EmberBSD A733 Type-C interrupt wiring and service limits",
       "url": "https://github.com/oxtech-ember/EmberBSD/blob/cc13911387bc6e4c3f23cee8805403e68a7fb198/sys/arch/arm/sunxi/docs/a733-boot-modes.md",
