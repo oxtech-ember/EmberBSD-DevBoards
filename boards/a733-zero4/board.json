@@ -5,7 +5,7 @@
   "vendor_model": "Orange Pi Zero 4",
   "soc": "allwinner-a733",
   "board_revision": null,
-  "reviewed_at": "2026-12-19",
+  "reviewed_at": "2026-12-20",
   "carrier_ids": [],
   "documents": {
     "overview": "boards/a733-zero4/README.md",
@@ -19,6 +19,7 @@
     "os-zero4-graphics-mode",
     "os-zero4-idle-profiles",
     "os-zero4-psci-idle",
+    "os-zero4-primary-tick",
     "os-zero4-cluster-idle",
     "os-powerd-frequency",
     "os-zero4-typec-irq",
@@ -36,11 +37,12 @@
       "id": "boot",
       "hardware": "present",
       "emberbsd": "verified-scenario",
-      "scope": "Vendor firmware/device-tree microSD boot and eight cores; SDR104 at 150 MHz. The board-specific Zero 4 kernel reported HZ=1000 in a verified graphics boot. At 100 Hz, EMBER64 resumed all eight CPUs with a separate wake timer. Firmware does not report cluster residency. Both CPU domains scaled with load.",
+      "scope": "Vendor firmware/device-tree microSD boot and eight cores; SDR104 at 150 MHz. The board-specific Zero 4 kernel reported HZ=1000 in a verified graphics boot. At 100 Hz, EMBER64 resumed all eight CPUs with a separate wake timer. CPU0 deferred its tick with cluster requests on and off. Firmware does not report cluster residency. Both CPU domains scaled with load.",
       "source_refs": [
         "os-zero4-reference",
         "os-zero4-hz1000-profile",
         "os-zero4-psci-idle",
+        "os-zero4-primary-tick",
         "os-zero4-cluster-idle",
         "os-powerd-frequency"
       ]

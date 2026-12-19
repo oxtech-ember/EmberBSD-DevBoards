@@ -2314,6 +2314,14 @@
       "sha256": "0d4609dab9d0cebc018947b507a138c8057e3886423fb426aad324ee38c403bc"
     },
     {
+      "id": "os-zero4-primary-tick",
+      "title": "EmberBSD primary CPU idle and timekeeping contract",
+      "url": "https://github.com/oxtech-ember/EmberBSD/blob/04b2c34136398d460b2476e32f1254f53a5af9d9/share/man/man9/clockintr.9",
+      "revision": "04b2c34136398d460b2476e32f1254f53a5af9d9",
+      "reviewed_at": "2026-12-20",
+      "sha256": "1236e3826ee77e5c9193e901ebb76e433bef8e04b1f4522b000f870deca412f1"
+    },
+    {
       "id": "os-zero4-cluster-idle",
       "title": "EmberBSD Zero 4 wake timer and PSCI cluster idle contract",
       "url": "https://github.com/oxtech-ember/EmberBSD/blob/ac2adb51b5a1d124170cb5b8f283905f601c3cac/sys/arch/arm/sunxi/docs/a733-boot-modes.md",
